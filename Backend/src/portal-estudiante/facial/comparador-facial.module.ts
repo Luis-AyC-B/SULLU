@@ -3,12 +3,12 @@ import {
   COMPARADOR_FACIAL_TOKEN,
   ComparadorFacial,
 } from './comparador-facial.interface';
-import { MemoryComparadorFacial } from './memory-comparador-facial.service';
+import { FaceApiComparadorFacial } from './faceapi-comparador-facial.service';
 
 const comparadorFacialProvider: Provider = {
   provide: COMPARADOR_FACIAL_TOKEN,
   useFactory: (): ComparadorFacial => {
-    return new MemoryComparadorFacial();
+    return new FaceApiComparadorFacial();
   },
 };
 
