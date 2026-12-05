@@ -54,6 +54,5 @@ lerna-debug.log*
 /.venv*/
 /scripts/models/
 /scripts/fixtures-facial/
-__pycache__/
 *.dump
 *.backup
