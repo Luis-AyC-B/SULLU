@@ -46,6 +46,8 @@ export function EstudiantesPageContainer() {
     totalHabilitados,
     isLoading: isLoadingEstudiantes,
     isSubmitting,
+    registroError,
+    setRegistroError,
     searchTerm,
     setSearchTerm,
     filtroEstado,
@@ -224,9 +226,13 @@ export function EstudiantesPageContainer() {
       {permiteAgregarManual && (
         <AddEstudianteModal
           open={addModalOpen}
-          onOpenChange={setAddModalOpen}
+          onOpenChange={(next) => {
+            if (!next) setRegistroError(null);
+            setAddModalOpen(next);
+          }}
           onSubmit={addEstudianteManual}
           isSubmitting={isSubmitting}
+          submitError={registroError}
         />
       )}
 

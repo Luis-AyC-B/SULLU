@@ -1,4 +1,5 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { ConflictException, Injectable, Logger } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { MailService } from '../mail/mail.service';
 import {
@@ -155,14 +156,25 @@ export class CargasEstudiantesService {
             const passwordHash = await bcrypt.hash(passwordPlana, 10);
 
             // Buscar si ya existe Usuario con ese correo
-            let usuario = await tx.usuario.findFirst({
+            const usuarioExistente = await tx.usuario.findFirst({
               where: {
                 correo: { equals: correoInstitucional, mode: 'insensitive' },
               },
+              include: { estudiante: { select: { id: true, cod_sis: true } } },
             });
 
-            if (!usuario) {
-              usuario = await tx.usuario.create({
+            if (
+              usuarioExistente?.estudiante &&
+              usuarioExistente.estudiante.cod_sis !== codSisLimpio
+            ) {
+              throw new ConflictException(
+                'El correo institucional ya está asociado a otro estudiante.',
+              );
+            }
+
+            let usuarioId = usuarioExistente?.id;
+            if (!usuarioId) {
+              const creado = await tx.usuario.create({
                 data: {
                   nombre: fila.nombre,
                   apellido: fila.apellido,
@@ -175,6 +187,7 @@ export class CargasEstudiantesService {
                   },
                 },
               });
+              usuarioId = creado.id;
               fueCreadoUsuario = true;
             }
 
@@ -184,7 +197,7 @@ export class CargasEstudiantesService {
                 nombre: fila.nombre,
                 apellido: fila.apellido,
                 ci: ciLimpio,
-                usuarioId: usuario.id,
+                usuarioId,
                 perfilCompleto: false,
                 qrVersion: 1,
               },
@@ -201,14 +214,27 @@ export class CargasEstudiantesService {
                 crypto.randomBytes(6).toString('hex');
               const passwordHash = await bcrypt.hash(passwordPlana, 10);
 
-              let usuario = await tx.usuario.findFirst({
+              const usuarioExistente = await tx.usuario.findFirst({
                 where: {
                   correo: { equals: correoInstitucional, mode: 'insensitive' },
                 },
+                include: {
+                  estudiante: { select: { id: true, cod_sis: true } },
+                },
               });
 
-              if (!usuario) {
-                usuario = await tx.usuario.create({
+              if (
+                usuarioExistente?.estudiante &&
+                usuarioExistente.estudiante.id !== estudiante.id
+              ) {
+                throw new ConflictException(
+                  'El correo institucional ya está asociado a otro estudiante.',
+                );
+              }
+
+              let usuarioId = usuarioExistente?.id;
+              if (!usuarioId) {
+                const creado = await tx.usuario.create({
                   data: {
                     nombre: estudiante.nombre,
                     apellido: estudiante.apellido,
@@ -221,12 +247,13 @@ export class CargasEstudiantesService {
                     },
                   },
                 });
+                usuarioId = creado.id;
                 fueCreadoUsuario = true;
               }
 
               estudiante = await tx.estudiante.update({
                 where: { id: estudiante.id },
-                data: { usuarioId: usuario.id },
+                data: { usuarioId },
                 include: { usuario: true },
               });
             }
@@ -319,17 +346,73 @@ export class CargasEstudiantesService {
           }
         });
       } catch (err: unknown) {
+        if (
+          err instanceof Prisma.PrismaClientKnownRequestError &&
+          err.code === 'P2002'
+        ) {
+          const target = Array.isArray(err.meta?.target)
+            ? err.meta.target.join(',')
+            : typeof err.meta?.target === 'string'
+              ? err.meta.target
+              : '';
+          if (target.includes('examen') || target.includes('id_examen')) {
+            omitidos++;
+            ya_vinculados++;
+            estudiantes_reutilizados++;
+            resultadosPorSis.set(codSisLimpio, {
+              estudianteId: 0,
+              estado_habilitado: true,
+              ya_vinculado: true,
+            });
+            detalleFilas.push({
+              fila: fila.fila,
+              cod_sis: codSisLimpio,
+              nombre: fila.nombre,
+              apellido: fila.apellido,
+              ci: ciLimpio,
+              correo: correoInstitucional,
+              estado: 'OMITIDO',
+              motivo:
+                'Estudiante ya registrado y vinculado previamente al examen',
+            });
+            continue;
+          }
+          con_error++;
+          const motivoDup =
+            'Registro duplicado: código SIS o correo ya existente.';
+          rechazados.push({
+            fila: fila.fila ?? 0,
+            cod_sis: codSisLimpio,
+            correo: correoInstitucional,
+            motivo: motivoDup,
+          });
+          detalleFilas.push({
+            fila: fila.fila,
+            cod_sis: codSisLimpio,
+            nombre: fila.nombre,
+            apellido: fila.apellido,
+            ci: ciLimpio,
+            correo: correoInstitucional,
+            estado: 'ERROR',
+            motivo: motivoDup,
+          });
+          continue;
+        }
+
         const errorMsg = err instanceof Error ? err.message : String(err);
         this.logger.error(
           `Error procesando fila ${fila.fila} (${codSisLimpio}): ${errorMsg}`,
         );
+        const motivoError =
+          err instanceof ConflictException
+            ? errorMsg
+            : 'Error al registrar en base de datos. Se revirtió la transacción.';
         con_error++;
         rechazados.push({
           fila: fila.fila ?? 0,
           cod_sis: codSisLimpio,
           correo: correoInstitucional,
-          motivo:
-            'Error al registrar en base de datos. Se revirtió la transacción.',
+          motivo: motivoError,
         });
         detalleFilas.push({
           fila: fila.fila,
@@ -339,7 +422,10 @@ export class CargasEstudiantesService {
           ci: ciLimpio,
           correo: correoInstitucional,
           estado: 'ERROR',
-          motivo: 'Error al registrar en base de datos.',
+          motivo:
+            err instanceof ConflictException
+              ? errorMsg
+              : 'Error al registrar en base de datos.',
         });
       }
     }

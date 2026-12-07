@@ -1,17 +1,18 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { X } from "lucide-react";
 import { examFormSchema, ExamFormValues } from "../schemas/exam.schema";
 import { Exam, MateriaOption, AmbienteOption } from "../types/exam.types";
 import { FormField } from "./form/FormField";
+import { mensajeApi } from "@/features/ambientes/lib/integracion";
 
 interface ExamFormModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSubmit: (values: ExamFormValues) => void;
+  onSubmit: (values: ExamFormValues) => void | Promise<void>;
   materias?: MateriaOption[];   // <--- Materias reales del backend
   ambientes?: AmbienteOption[]; // <--- Ambientes reales del backend
   initialData?: Exam | null;
@@ -25,6 +26,8 @@ export function ExamFormModal({
   ambientes = [],  // <--- Recibe ambientes (por defecto arreglo vacío)
   initialData,
 }: ExamFormModalProps) {
+  const submittingRef = useRef(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const {
     register,
     handleSubmit,
@@ -43,6 +46,8 @@ export function ExamFormModal({
 
   useEffect(() => {
     if (isOpen) {
+      submittingRef.current = false;
+      setSubmitError(null);
       if (initialData) {
         reset({
           materiaId: initialData.materiaId,
@@ -63,10 +68,21 @@ export function ExamFormModal({
 
   if (!isOpen) return null;
 
-  const handleFormSubmit = (data: ExamFormValues) => {
-    onSubmit(data);
-    reset();
-    onClose();
+  const handleFormSubmit = async (data: ExamFormValues) => {
+    if (submittingRef.current || isSubmitting) return;
+    submittingRef.current = true;
+    setSubmitError(null);
+    try {
+      await onSubmit(data);
+      reset();
+      onClose();
+    } catch (err) {
+      setSubmitError(
+        mensajeApi(err, "No se pudo guardar el examen. Verifica los datos ingresados.")
+      );
+    } finally {
+      submittingRef.current = false;
+    }
   };
 
 
@@ -107,7 +123,8 @@ export function ExamFormModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors cursor-pointer"
+            disabled={isSubmitting}
+            className="rounded-lg p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors cursor-pointer disabled:opacity-50"
           >
             <X className="h-5 w-5" />
           </button>
@@ -115,6 +132,11 @@ export function ExamFormModal({
 
         {/* Formulario Modular */}
         <form onSubmit={handleSubmit(handleFormSubmit)} className="p-6 space-y-4">
+          {submitError && (
+            <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
+              {submitError}
+            </div>
+          )}
           {/* MATERIA */}
           <FormField label="MATERIA" error={errors.materiaId?.message}>
             <select {...register("materiaId")} className={inputStyle}>
@@ -167,7 +189,8 @@ export function ExamFormModal({
             <button
               type="button"
               onClick={onClose}
-              className="text-xs font-medium text-gray-700 hover:text-gray-900 transition-colors cursor-pointer"
+              disabled={isSubmitting}
+              className="text-xs font-medium text-gray-700 hover:text-gray-900 transition-colors cursor-pointer disabled:opacity-50"
             >
               Cancelar
             </button>

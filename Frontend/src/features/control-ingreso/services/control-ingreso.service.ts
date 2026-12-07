@@ -1243,6 +1243,37 @@ export const controlIngresoService = {
         subId ?? subSis ?? tokenInfo.cleanToken
       );
 
+      // Evitar doble marcación offline en la misma nómina o cola local
+      const ingresadosLocal = obtenerIngresadosCache(examenId);
+      const ingresadoPrevio = estudianteNomina
+        ? ingresadosLocal.find(
+            (i) =>
+              i.estudianteId === estudianteNomina.id ||
+              i.codSis === estudianteNomina.codSis
+          )
+        : ingresadosLocal.find((i) => i.token === tokenInfo.cleanToken);
+
+      if (estudianteNomina?.yaIngreso || ingresadoPrevio) {
+        return {
+          success: false,
+          excepcion: "YA_REGISTRADO",
+          mensaje: "El estudiante ya registró su ingreso a este examen.",
+          horaIngresoPrevio:
+            estudianteNomina?.horaIngresoPrevio || ingresadoPrevio?.hora,
+          estudiante: estudianteNomina
+            ? {
+                id: estudianteNomina.id,
+                nombre: estudianteNomina.nombre,
+                apellido: estudianteNomina.apellido || "",
+                codSis: estudianteNomina.codSis,
+                carrera: "Estudiante",
+                estadoHabilitado: estudianteNomina.estadoHabilitado,
+                yaIngreso: true,
+              }
+            : undefined,
+        };
+      }
+
       // Re-verificación de grupo por seguridad
       if (estudianteNomina) {
         const valGrupo = validarEstudianteEnGrupoOffline(

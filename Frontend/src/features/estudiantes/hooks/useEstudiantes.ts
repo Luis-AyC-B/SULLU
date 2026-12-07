@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import axios from "axios";
 import { toast } from "sonner";
 import {
@@ -15,6 +15,8 @@ export function useEstudiantes(examenId: number | null) {
   const [estudiantes, setEstudiantes] = useState<EstudianteExamen[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [registroError, setRegistroError] = useState<string | null>(null);
+  const submittingRef = useRef(false);
 
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [filtroEstado, setFiltroEstado] = useState<FiltroEstado>("todos");
@@ -80,6 +82,7 @@ export function useEstudiantes(examenId: number | null) {
           toast.error("Error al inhabilitar el estudiante");
         }
       } finally {
+        submittingRef.current = false;
         setIsSubmitting(false);
       }
     },
@@ -116,6 +119,7 @@ export function useEstudiantes(examenId: number | null) {
           toast.error("Error al habilitar el estudiante");
         }
       } finally {
+        submittingRef.current = false;
         setIsSubmitting(false);
       }
     },
@@ -125,11 +129,16 @@ export function useEstudiantes(examenId: number | null) {
   // Task 9: Registrar manualmente un estudiante en base de datos real (POST /examenes/:examenId/estudiantes)
   const addEstudianteManual = useCallback(
     async (input: CreateEstudianteManualInput) => {
+      if (submittingRef.current) return false;
       if (!examenId) {
-        toast.error("Debes seleccionar un examen antes de registrar estudiantes");
+        const msg = "Debes seleccionar un examen antes de registrar estudiantes";
+        setRegistroError(msg);
+        toast.error(msg);
         return false;
       }
 
+      submittingRef.current = true;
+      setRegistroError(null);
       setIsSubmitting(true);
       try {
         const resp = await estudianteService.registrarManual(examenId, {
@@ -140,7 +149,14 @@ export function useEstudiantes(examenId: number | null) {
         });
 
         if (resp?.estudiante) {
-          setEstudiantes((prev) => [resp.estudiante, ...prev]);
+          setEstudiantes((prev) => [
+            resp.estudiante,
+            ...prev.filter(
+              (e) =>
+                e.estudiante_id !== resp.estudiante.estudiante_id &&
+                e.cod_sis !== resp.estudiante.cod_sis
+            ),
+          ]);
           if (resp.advertencia) {
             toast.info(resp.advertencia);
           }
@@ -150,19 +166,22 @@ export function useEstudiantes(examenId: number | null) {
           return true;
         }
 
-        toast.error("Respuesta inválida del servidor");
+        const errMsg = "Respuesta inválida del servidor";
+        setRegistroError(errMsg);
+        toast.error(errMsg);
         return false;
       } catch (apiErr: unknown) {
+        let msg = "No se pudo registrar el estudiante";
         if (axios.isAxiosError(apiErr) && apiErr.response?.data?.message) {
-          const msg = Array.isArray(apiErr.response.data.message)
+          msg = Array.isArray(apiErr.response.data.message)
             ? apiErr.response.data.message.join(", ")
             : apiErr.response.data.message;
-          toast.error(msg);
-        } else {
-          toast.error("No se pudo registrar el estudiante");
         }
+        setRegistroError(msg);
+        toast.error(msg);
         return false;
       } finally {
+        submittingRef.current = false;
         setIsSubmitting(false);
       }
     },
@@ -172,11 +191,13 @@ export function useEstudiantes(examenId: number | null) {
   // Task 8: Carga masiva por archivo CSV en base de datos real (POST /examenes/:examenId/estudiantes/masivo)
   const procesarArchivoCsv = useCallback(
     async (file: File) => {
+      if (submittingRef.current) return;
       if (!examenId) {
         toast.error("Debes seleccionar un examen antes de subir estudiantes");
         return;
       }
 
+      submittingRef.current = true;
       setIsSubmitting(true);
       try {
         const fileName = file.name.toLowerCase();
@@ -255,6 +276,7 @@ export function useEstudiantes(examenId: number | null) {
           toast.error("Error al procesar el archivo en el servidor");
         }
       } finally {
+        submittingRef.current = false;
         setIsSubmitting(false);
       }
     },
@@ -293,6 +315,8 @@ export function useEstudiantes(examenId: number | null) {
     totalHabilitados,
     isLoading,
     isSubmitting,
+    registroError,
+    setRegistroError,
     searchTerm,
     setSearchTerm,
     filtroEstado,

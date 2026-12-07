@@ -11,6 +11,7 @@ import { CreateUsuarioDto } from './dto/create-usuario.dto';
 import { UpdateUsuarioDto } from './dto/update-usuario.dto';
 import { UpdatePasswordDto } from './dto/update-password.dto';
 import { UpdateAlcanceDto } from './dto/update-alcance.dto';
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { ADMIN_CENTRAL_ID, ROL_ADMINISTRADOR_ID } from './usuarios.constants';
 
@@ -90,8 +91,13 @@ export class UsuariosService {
   async create(dto: CreateUsuarioDto) {
   this.asegurarSinRolAdministrador(dto.rolesIds);
 
-  const existe = await this.prisma.usuario.findUnique({
-    where: { correo: dto.correo },
+  const correoLimpio = dto.correo.trim().toLowerCase();
+  const rolesUnicos = Array.from(new Set((dto.rolesIds ?? []).map(Number)));
+
+  const existe = await this.prisma.usuario.findFirst({
+    where: {
+      correo: { equals: correoLimpio, mode: 'insensitive' },
+    },
   });
   if (existe) {
     throw new ConflictException('Ya existe un usuario con este correo');
@@ -102,40 +108,52 @@ export class UsuariosService {
   const rawPassword = dto.password || Math.random().toString(36).slice(-8);
   const passwordHash = await bcrypt.hash(rawPassword, 10);
 
-  const result = await this.prisma.$transaction(async (tx) => {
-    const usuario = await tx.usuario.create({
-      data: {
-        nombre: dto.nombre,
-        apellido: dto.apellido,
-        correo: dto.correo,
-        telefono: dto.telefono,
-        password: passwordHash,
-      },
+  let result: { usuario: any; reactivado: boolean };
+  try {
+    result = await this.prisma.$transaction(async (tx) => {
+      const usuario = await tx.usuario.create({
+        data: {
+          nombre: dto.nombre.trim(),
+          apellido: dto.apellido?.trim(),
+          correo: correoLimpio,
+          telefono: dto.telefono?.trim(),
+          password: passwordHash,
+        },
+      });
+
+      if (rolesUnicos.length > 0) {
+        await tx.usuario_Rol.createMany({
+          data: rolesUnicos.map((rolId) => ({
+            usuarioId: usuario.id,
+            rolId,
+          })),
+          skipDuplicates: true,
+        });
+      }
+
+      if (alcances.length > 0) {
+        await tx.usuario_Alcance.createMany({
+          data: alcances.map((a) => ({
+            usuarioId: usuario.id,
+            ...a,
+          })),
+        });
+      }
+
+      return { usuario, reactivado: false };
     });
-
-    if (dto.rolesIds && dto.rolesIds.length > 0) {
-      await tx.usuario_Rol.createMany({
-        data: dto.rolesIds.map((rolId) => ({
-          usuarioId: usuario.id,
-          rolId: Number(rolId),
-        })),
-      });
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === 'P2002'
+    ) {
+      throw new ConflictException('Ya existe un usuario con este correo');
     }
-
-    if (alcances.length > 0) {
-      await tx.usuario_Alcance.createMany({
-        data: alcances.map((a) => ({
-          usuarioId: usuario.id,
-          ...a,
-        })),
-      });
-    }
-
-    return { usuario, reactivado: false };
-  });
+    throw error;
+  }
 
   // Enviar correo sin bloquear la respuesta si falla
-  this.mailService.enviarCredenciales(dto.correo, rawPassword, dto.nombre).catch(() => {});
+  this.mailService.enviarCredenciales(correoLimpio, rawPassword, dto.nombre).catch(() => {});
 
   return result;
 }
@@ -203,25 +221,37 @@ export class UsuariosService {
   }
 
   const { rolesIds, ...dataToUpdate } = dto;
+  const rolesUnicos = rolesIds ? Array.from(new Set(rolesIds.map(Number))) : undefined;
 
-  return this.prisma.$transaction(async (tx) => {
-    if (rolesIds) {
-      await tx.usuario_Rol.deleteMany({ where: { usuarioId: id } });
-      if (rolesIds.length > 0) {
-        await tx.usuario_Rol.createMany({
-          data: rolesIds.map((rolId) => ({
-            usuarioId: id,
-            rolId: Number(rolId),
-          })),
-        });
+  try {
+    return await this.prisma.$transaction(async (tx) => {
+      if (rolesUnicos) {
+        await tx.usuario_Rol.deleteMany({ where: { usuarioId: id } });
+        if (rolesUnicos.length > 0) {
+          await tx.usuario_Rol.createMany({
+            data: rolesUnicos.map((rolId) => ({
+              usuarioId: id,
+              rolId,
+            })),
+            skipDuplicates: true,
+          });
+        }
       }
-    }
 
-    return tx.usuario.update({
-      where: { id },
-      data: dataToUpdate,
+      return tx.usuario.update({
+        where: { id },
+        data: dataToUpdate,
+      });
     });
-  });
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === 'P2002'
+    ) {
+      throw new ConflictException('Ya existe un usuario con estos datos');
+    }
+    throw error;
+  }
 }
 
   async updatePassword(id: number, dto: UpdatePasswordDto) {

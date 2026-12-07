@@ -76,6 +76,7 @@ export function RegistrarCasoExcepcionalModal({
 
   // Envío
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const submittingRef = useRef(false);
 
   const dropdownRef = useRef<HTMLDivElement | null>(null);
 
@@ -220,8 +221,9 @@ export function RegistrarCasoExcepcionalModal({
   // Confirmar el registro final del caso
   const handleConfirmarRegistro = async () => {
     if (!examen || !estudianteSeleccionado || !motivo.trim()) return;
-    if (isSubmitting) return;
+    if (isSubmitting || submittingRef.current) return;
 
+    submittingRef.current = true;
     setIsSubmitting(true);
     try {
       const nuevo = await registrarCasoExcepcional({
@@ -255,6 +257,7 @@ export function RegistrarCasoExcepcionalModal({
         strMensaje || "No se pudo registrar el caso. Intenta nuevamente."
       );
     } finally {
+      submittingRef.current = false;
       setIsSubmitting(false);
     }
   };

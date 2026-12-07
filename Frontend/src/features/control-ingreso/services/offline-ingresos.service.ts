@@ -63,6 +63,20 @@ export const offlineIngresosService = {
       sincronizado: false,
     };
 
+    // 0. Evitar duplicado de estudiante pendiente en el mismo examen
+    const pendientesExistentes = this.obtenerTodosSync();
+    const duplicadoLocal = pendientesExistentes.find(
+      (i) =>
+        !i.sincronizado &&
+        i.examenId === examenId &&
+        ((estudianteInfo?.id && i.estudianteId === estudianteInfo.id) ||
+          (resolvedCodSis && i.codSis === resolvedCodSis) ||
+          i.identificador === tokenOrIdentificador)
+    );
+    if (duplicadoLocal) {
+      throw new Error("El estudiante ya registró su ingreso a este examen");
+    }
+
     // 1. Guardar en IndexedDB
     try {
       const db = await openSulluDB();

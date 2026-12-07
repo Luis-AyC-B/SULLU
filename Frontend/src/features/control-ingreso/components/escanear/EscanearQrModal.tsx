@@ -77,6 +77,7 @@ export function EscanearQrModal({
   const [isConfirmandoQr, setIsConfirmandoQr] = useState(false);
   const [errorConfirmacion, setErrorConfirmacion] = useState<string | null>(null);
   const tokenPendienteRef = useRef<string>("");
+  const confirmingQrRef = useRef(false);
 
   // Estado de excepción activa
   const [excepcionActiva, setExcepcionActiva] = useState<{
@@ -536,6 +537,8 @@ export function EscanearQrModal({
                   isProcessingRef.current = false;
                 }}
                 onConfirmar={async () => {
+                  if (confirmingQrRef.current || isConfirmandoQr) return;
+                  confirmingQrRef.current = true;
                   setIsConfirmandoQr(true);
                   setErrorConfirmacion(null);
                   try {
@@ -548,15 +551,21 @@ export function EscanearQrModal({
                       setExcepcionActiva({
                         tipo: res.excepcion,
                         estudiante: res.estudiante,
+                        horaIngresoPrevio: res.horaIngresoPrevio,
                       });
                     } else {
                       setEstudiantePendienteConfirmar(null);
                       onIngresoExitosoRef.current?.();
                       toast.success("Ingreso registrado exitosamente");
                     }
-                  } catch {
-                    setErrorConfirmacion("No se pudo confirmar el ingreso. Intenta nuevamente.");
+                  } catch (err) {
+                    setErrorConfirmacion(
+                      err instanceof Error && err.message
+                        ? err.message
+                        : "No se pudo confirmar el ingreso. Intenta nuevamente."
+                    );
                   } finally {
+                    confirmingQrRef.current = false;
                     setIsConfirmandoQr(false);
                     isProcessingRef.current = false;
                   }

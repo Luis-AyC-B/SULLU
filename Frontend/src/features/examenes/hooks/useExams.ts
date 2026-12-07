@@ -419,7 +419,11 @@ export function useExams() {
         createdAt: response.data.createdAt || new Date().toISOString(),
         estado: normalizeEstado(response.data.estado),
       };
-      setExams((prev) => (Array.isArray(prev) ? [newExam, ...prev] : [newExam]));
+      setExams((prev) =>
+        Array.isArray(prev)
+          ? [newExam, ...prev.filter((e) => e.id !== newExam.id)]
+          : [newExam]
+      );
       await dbService.saveExam(newExam);
       await loadAmbientes();
       return newExam;

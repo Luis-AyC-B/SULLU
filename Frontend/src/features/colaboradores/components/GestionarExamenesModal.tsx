@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { X, MapPin, AlertCircle, Loader2 } from "lucide-react";
 import { Colaborador, ExamenItem } from "../schemas/colaborador.schema";
 import { useExamenesColaborador } from "../hooks/useExamenesColaborador";
@@ -26,18 +26,21 @@ export function GestionarExamenesModal({
   const [isQuitarDialogOpen, setIsQuitarDialogOpen] = useState<boolean>(false);
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  const processingRef = useRef(false);
 
   if (!isOpen || !colaborador) return null;
 
   const handleOpenQuitar = (examen: ExamenItem) => {
+    if (processingRef.current || isProcessing) return;
     setActionError(null);
     setExamenAQuitar(examen);
     setIsQuitarDialogOpen(true);
   };
 
   const handleConfirmQuitar = async () => {
-    if (!examenAQuitar) return;
+    if (!examenAQuitar || processingRef.current || isProcessing) return;
     try {
+      processingRef.current = true;
       setIsProcessing(true);
       const res = await quitar(examenAQuitar.id);
       if (!res.success) {
@@ -48,13 +51,16 @@ export function GestionarExamenesModal({
         onActualizado?.();
       }
     } finally {
+      processingRef.current = false;
       setIsProcessing(false);
     }
   };
 
   const handleAsignar = async (examenId: string | number) => {
+    if (processingRef.current || isProcessing) return;
     setActionError(null);
     try {
+      processingRef.current = true;
       setIsProcessing(true);
       const res = await asignar(examenId);
       if (!res.success) {
@@ -63,6 +69,7 @@ export function GestionarExamenesModal({
         onActualizado?.();
       }
     } finally {
+      processingRef.current = false;
       setIsProcessing(false);
     }
   };

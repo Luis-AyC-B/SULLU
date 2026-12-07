@@ -24,6 +24,7 @@ export function UploadModal({
     isSubmitting = false,
 }: UploadModalProps) {
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const submittingRef = useRef(false);
     const [isDragOver, setIsDragOver] = useState(false);
 
     const handleDragOver = (e: React.DragEvent) => {
@@ -38,20 +39,32 @@ export function UploadModal({
     const handleDrop = async (e: React.DragEvent) => {
         e.preventDefault();
         setIsDragOver(false);
+        if (submittingRef.current || isSubmitting) return;
         const files = e.dataTransfer.files;
         if (files && files.length > 0) {
-            await onFileSelect(files[0]);
-            onOpenChange(false);
+            submittingRef.current = true;
+            try {
+                await onFileSelect(files[0]);
+                onOpenChange(false);
+            } finally {
+                submittingRef.current = false;
+            }
         }
     };
 
     const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        if (submittingRef.current || isSubmitting) return;
         const files = e.target.files;
         if (files && files.length > 0) {
             const file = files[0];
             e.target.value = "";
-            await onFileSelect(file);
-            onOpenChange(false);
+            submittingRef.current = true;
+            try {
+                await onFileSelect(file);
+                onOpenChange(false);
+            } finally {
+                submittingRef.current = false;
+            }
         }
     };
 

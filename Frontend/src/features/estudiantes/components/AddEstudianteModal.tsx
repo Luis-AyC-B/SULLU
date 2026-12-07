@@ -1,5 +1,5 @@
 "use client";
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -20,13 +20,17 @@ interface AddEstudianteModalProps {
     onOpenChange: (open: boolean) => void;
     onSubmit: (values: AddEstudianteFormValues) => Promise<boolean>;
     isSubmitting?: boolean;
+    submitError?: string | null;
 }
 export function AddEstudianteModal({
     open,
     onOpenChange,
     onSubmit,
     isSubmitting = false,
+    submitError = null,
 }: AddEstudianteModalProps) {
+    const submittingRef = useRef(false);
+    const [localSubmitting, setLocalSubmitting] = useState(false);
     const {
         register,
         handleSubmit,
@@ -43,6 +47,8 @@ export function AddEstudianteModal({
     });
     useEffect(() => {
         if (open) {
+            submittingRef.current = false;
+            setLocalSubmitting(false);
             reset({
                 nombre: "",
                 apellido: "",
@@ -52,14 +58,23 @@ export function AddEstudianteModal({
         }
 
     }, [open, reset]);
+    const enviando = isSubmitting || localSubmitting;
     const handleFormSubmit = async (data: AddEstudianteFormValues) => {
-        const success = await onSubmit(data);
-        if (success) {
-            onOpenChange(false);
+        if (submittingRef.current || enviando) return;
+        submittingRef.current = true;
+        setLocalSubmitting(true);
+        try {
+            const success = await onSubmit(data);
+            if (success) {
+                onOpenChange(false);
+            }
+        } finally {
+            submittingRef.current = false;
+            setLocalSubmitting(false);
         }
     };
     return (
-        <Dialog open={open} onOpenChange={onOpenChange}>
+        <Dialog open={open} onOpenChange={(next) => { if (!enviando) onOpenChange(next); }}>
             <DialogContent className="sm:max-w-md">
                 <DialogHeader>
                     <DialogTitle className="text-xl font-bold text-slate-900">
@@ -70,6 +85,11 @@ export function AddEstudianteModal({
                     onSubmit={handleSubmit(handleFormSubmit)}
                     className="space-y-4 pt-2 border-t border-slate-100"
                 >
+                    {submitError && (
+                        <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
+                            {submitError}
+                        </div>
+                    )}
                     {/* Nombre */}
                     <div className="space-y-1.5">
                         <label className="text-xs font-bold uppercase tracking-wider text-slate-500">
@@ -139,16 +159,16 @@ export function AddEstudianteModal({
                             type="button"
                             variant="ghost"
                             onClick={() => onOpenChange(false)}
-                            disabled={isSubmitting}
+                            disabled={enviando}
                         >
                             Cancelar
                         </Button>
                         <Button
                             type="submit"
-                            disabled={isSubmitting}
+                            disabled={enviando}
                             className="bg-[#002D62] hover:bg-[#00224d] text-white"
                         >
-                            {isSubmitting ? "Añadiendo..." : "Añadir estudiante"}
+                            {enviando ? "Añadiendo..." : "Añadir estudiante"}
                         </Button>
                     </DialogFooter>
                 </form>

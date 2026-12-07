@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useRef, useState } from "react";
 import { AlertTriangle, X } from "lucide-react";
 import { Exam } from "../types/exam.types";
 
@@ -8,7 +8,7 @@ interface CancelExamDialogProps {
   isOpen: boolean;
   exam: Exam | null;
   onClose: () => void;
-  onConfirm: (examId: string, hardDelete: boolean) => void;
+  onConfirm: (examId: string, hardDelete: boolean) => void | Promise<void>;
 }
 
 export function CancelExamDialog({
@@ -17,6 +17,9 @@ export function CancelExamDialog({
   onClose,
   onConfirm,
 }: CancelExamDialogProps) {
+  const submittingRef = useRef(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   if (!isOpen || !exam) return null;
 
   // Calcular horas transcurridas desde su creación
@@ -36,9 +39,17 @@ export function CancelExamDialog({
   // Si fue creado hace 24 horas o más => soft delete (Desactivación / Baja lógica)
   const isHardDelete = hoursSinceCreation < 24;
 
-  const handleConfirm = () => {
-    onConfirm(exam.id, isHardDelete);
-    onClose();
+  const handleConfirm = async () => {
+    if (submittingRef.current || isSubmitting) return;
+    submittingRef.current = true;
+    setIsSubmitting(true);
+    try {
+      await onConfirm(exam.id, isHardDelete);
+      onClose();
+    } finally {
+      submittingRef.current = false;
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -79,16 +90,18 @@ export function CancelExamDialog({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-gray-300 px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer"
+            disabled={isSubmitting}
+            className="rounded-lg border border-gray-300 px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer disabled:opacity-50"
           >
             Volver
           </button>
             <button
               type="button"
               onClick={handleConfirm}
-              className="rounded-lg bg-[#003770] hover:bg-[#002a57] px-5 py-2 text-xs font-medium text-white shadow-xs transition-colors cursor-pointer"
+              disabled={isSubmitting}
+              className="rounded-lg bg-[#003770] hover:bg-[#002a57] px-5 py-2 text-xs font-medium text-white shadow-xs transition-colors cursor-pointer disabled:opacity-50"
           >
-            Confirmar
+            {isSubmitting ? "Procesando..." : "Confirmar"}
           </button>
         </div>
       </div>

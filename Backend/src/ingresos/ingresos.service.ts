@@ -801,34 +801,67 @@ export class IngresosService {
       });
     }
 
-    const nuevoIngreso = await this.prisma.ingreso.create({
-      data: {
-        estudianteId: estudiante.id,
-        examenId: dto.examenId,
-        registradoPor: registradoPorId,
-        fechaHora: new Date(),
-        metodo: 'MANUAL',
-        esOffline: false,
-        clienteSyncId: dto.clienteSyncId,
-      },
-      include: {
-        estudiante: {
-          select: {
-            id: true,
-            cod_sis: true,
-            nombre: true,
-            apellido: true,
-            ci: true,
+    const nuevoIngreso = await this.prisma.ingreso
+      .create({
+        data: {
+          estudianteId: estudiante.id,
+          examenId: dto.examenId,
+          registradoPor: registradoPorId,
+          fechaHora: new Date(),
+          metodo: 'MANUAL',
+          esOffline: false,
+          clienteSyncId: dto.clienteSyncId,
+        },
+        include: {
+          estudiante: {
+            select: {
+              id: true,
+              cod_sis: true,
+              nombre: true,
+              apellido: true,
+              ci: true,
+            },
+          },
+          examen: {
+            select: {
+              id: true,
+              tipoExamen: true,
+            },
           },
         },
-        examen: {
-          select: {
-            id: true,
-            tipoExamen: true,
-          },
-        },
-      },
-    });
+      })
+      .catch(async (error: unknown) => {
+        if (
+          error instanceof Prisma.PrismaClientKnownRequestError &&
+          error.code === 'P2002'
+        ) {
+          const target = Array.isArray(error.meta?.target)
+            ? error.meta.target.join(',')
+            : typeof error.meta?.target === 'string'
+              ? error.meta.target
+              : '';
+          if (target.includes('cliente_sync_id')) {
+            throw new ConflictException(
+              'Este registro de sincronización ya fue procesado',
+            );
+          }
+          await this.prisma.incidenciaIngreso
+            .create({
+              data: {
+                examenId: dto.examenId,
+                registradoPor: registradoPorId,
+                estudianteId: estudiante.id,
+                tipoIncidencia: TipoIncidencia.DOBLE_MARCACION,
+                descripcion: 'Intento de reingreso al examen',
+              },
+            })
+            .catch(() => {});
+          throw new ConflictException(
+            'El estudiante ya registró su ingreso a este examen',
+          );
+        }
+        throw error;
+      });
 
     return {
       mensaje: 'Ingreso registrado exitosamente',
@@ -1554,30 +1587,69 @@ export class IngresosService {
         continue;
       }
 
-      const nuevoIngreso = await this.prisma.ingreso.create({
-        data: {
-          estudianteId,
-          examenId: item.examenId,
-          registradoPor: registradoPorId,
-          fechaHora: item.fechaHora ? new Date(item.fechaHora) : new Date(),
-          metodo: item.metodo.toUpperCase(),
-          esOffline: true,
-          clienteSyncId: item.clienteSyncId,
-        },
-        include: {
-          estudiante: {
-            select: {
-              id: true,
-              cod_sis: true,
-              nombre: true,
-              apellido: true,
-              ci: true,
+      try {
+        const nuevoIngreso = await this.prisma.ingreso.create({
+          data: {
+            estudianteId,
+            examenId: item.examenId,
+            registradoPor: registradoPorId,
+            fechaHora: item.fechaHora ? new Date(item.fechaHora) : new Date(),
+            metodo: item.metodo.toUpperCase(),
+            esOffline: true,
+            clienteSyncId: item.clienteSyncId,
+          },
+          include: {
+            estudiante: {
+              select: {
+                id: true,
+                cod_sis: true,
+                nombre: true,
+                apellido: true,
+                ci: true,
+              },
             },
           },
-        },
-      });
+        });
 
-      sincronizados.push(nuevoIngreso);
+        sincronizados.push(nuevoIngreso);
+      } catch (error) {
+        if (
+          error instanceof Prisma.PrismaClientKnownRequestError &&
+          error.code === 'P2002'
+        ) {
+          const target = Array.isArray(error.meta?.target)
+            ? error.meta.target.join(',')
+            : typeof error.meta?.target === 'string'
+              ? error.meta.target
+              : '';
+          if (target.includes('cliente_sync_id')) {
+            omitidos.push({
+              clienteSyncId: item.clienteSyncId,
+              motivo: 'Registro ya sincronizado previamente',
+            });
+          } else {
+            await this.prisma.incidenciaIngreso
+              .create({
+                data: {
+                  examenId: item.examenId,
+                  registradoPor: registradoPorId,
+                  estudianteId,
+                  tipoIncidencia: TipoIncidencia.DOBLE_MARCACION,
+                  descripcion:
+                    'Doble marcación detectada en sincronización offline',
+                },
+              })
+              .catch(() => {});
+            rechazados.push({
+              clienteSyncId: item.clienteSyncId,
+              motivo:
+                'El estudiante ya tenía un ingreso registrado previamente',
+            });
+          }
+          continue;
+        }
+        throw error;
+      }
     }
 
     return {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef } from "react";
 import type {
   ExamenAsignado,
   EstudianteBusquedaItem,
@@ -36,6 +36,7 @@ export function useRegistroManual(examen: ExamenAsignado, onIngresoExitoso?: () 
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorEnvio, setErrorEnvio] = useState<string | null>(null);
+  const submittingRef = useRef(false);
 
   const openModal = useCallback(() => {
     setIsOpen(true);
@@ -147,8 +148,9 @@ export function useRegistroManual(examen: ExamenAsignado, onIngresoExitoso?: () 
   }, []);
 
   const handleConfirmarIngreso = useCallback(async () => {
-    if (!estudianteSeleccionado || isSubmitting) return;
+    if (!estudianteSeleccionado || isSubmitting || submittingRef.current) return;
 
+    submittingRef.current = true;
     setIsSubmitting(true);
     setErrorEnvio(null);
 
@@ -192,6 +194,7 @@ export function useRegistroManual(examen: ExamenAsignado, onIngresoExitoso?: () 
           : "Error al registrar el ingreso. Intenta nuevamente.";
       setErrorEnvio(msg);
     } finally {
+      submittingRef.current = false;
       setIsSubmitting(false);
     }
   }, [estudianteSeleccionado, isSubmitting, examen.id, onIngresoExitoso]);

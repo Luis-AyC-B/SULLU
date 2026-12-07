@@ -7,7 +7,7 @@ import {
   ForbiddenException,
   InternalServerErrorException,
 } from '@nestjs/common';
-import { EstadoSolicitud } from '@prisma/client';
+import { EstadoSolicitud, Prisma } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { SolicitarColaboradorDto } from '../dto/solicitar-colaborador.dto';
 
@@ -62,11 +62,13 @@ export class DocenteColaboradorService {
   async solicitarColaborador(docenteId: number, dto: SolicitarColaboradorDto) {
     const codSis = dto.codSis.trim();
 
-    const nueva = await this.prisma.$transaction(async (tx) => {
-      // Serializa confirmaciones simultáneas para el mismo estudiante.
-      const [estudiante] = await tx.$queryRaw<
-        { usuarioId: number | null }[]
-      >`
+    let nueva: any;
+    try {
+      nueva = await this.prisma.$transaction(async (tx) => {
+        // Serializa confirmaciones simultáneas para el mismo estudiante.
+        const [estudiante] = await tx.$queryRaw<
+          { usuarioId: number | null }[]
+        >`
         SELECT u.id AS "usuarioId"
         FROM estudiantes e
         LEFT JOIN usuarios u ON u.id = e.usuario_id AND u.deleted_at IS NULL
@@ -74,72 +76,83 @@ export class DocenteColaboradorService {
         FOR UPDATE OF e
       `;
 
-      if (!estudiante) {
-        throw new NotFoundException(
-          'El código SIS no corresponde a un estudiante registrado.',
-        );
-      }
+        if (!estudiante) {
+          throw new NotFoundException(
+            'El código SIS no corresponde a un estudiante registrado.',
+          );
+        }
 
-      const colaboradorId = estudiante.usuarioId;
-      if (colaboradorId === null) {
-        throw new BadRequestException(
-          'Este estudiante aún no tiene cuenta de usuario en el sistema.',
-        );
-      }
+        const colaboradorId = estudiante.usuarioId;
+        if (colaboradorId === null) {
+          throw new BadRequestException(
+            'Este estudiante aún no tiene cuenta de usuario en el sistema.',
+          );
+        }
 
-      if (colaboradorId === docenteId) {
-        throw new BadRequestException(
-          'No puedes agregarte a ti mismo como colaborador.',
-        );
-      }
+        if (colaboradorId === docenteId) {
+          throw new BadRequestException(
+            'No puedes agregarte a ti mismo como colaborador.',
+          );
+        }
 
-      const relaciones = await tx.docenteColaborador.findMany({
-        where: {
-          docenteId,
-          colaboradorId,
-          estadoSolicitud: { in: [EstadoSolicitud.APROBADO, EstadoSolicitud.PENDIENTE] },
-        },
-        select: { id: true, estadoSolicitud: true },
-        orderBy: { id: 'desc' },
+        const relaciones = await tx.docenteColaborador.findMany({
+          where: {
+            docenteId,
+            colaboradorId,
+            estadoSolicitud: { in: [EstadoSolicitud.APROBADO, EstadoSolicitud.PENDIENTE] },
+          },
+          select: { id: true, estadoSolicitud: true },
+          orderBy: { id: 'desc' },
+        });
+        if (relaciones.some((rel) => rel.estadoSolicitud === EstadoSolicitud.APROBADO)) {
+          throw new ConflictException(
+            'Este colaborador ya forma parte de tu equipo activo.',
+          );
+        }
+
+        const rol = await tx.rol.findUnique({
+          where: { nombre: ROL_PERSONAL_CONTROL, deletedAt: null },
+          select: { id: true },
+        });
+        if (!rol) {
+          throw new InternalServerErrorException('El rol Personal de control no está configurado.');
+        }
+
+        await tx.usuario_Rol.createMany({
+          data: { usuarioId: colaboradorId, rolId: rol.id },
+          skipDuplicates: true,
+        });
+
+        const include = {
+          colaborador: {
+            include: { estudiante: { select: { cod_sis: true } } },
+          },
+        } as const;
+        const pendiente = relaciones[0];
+        if (pendiente) {
+          return tx.docenteColaborador.update({
+            where: { id: pendiente.id },
+            data: { estadoSolicitud: EstadoSolicitud.APROBADO, fechaSolicitud: new Date() },
+            include,
+          });
+        }
+
+        return tx.docenteColaborador.create({
+          data: { docenteId, colaboradorId, estadoSolicitud: EstadoSolicitud.APROBADO },
+          include,
+        });
       });
-      if (relaciones.some((rel) => rel.estadoSolicitud === EstadoSolicitud.APROBADO)) {
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2002'
+      ) {
         throw new ConflictException(
           'Este colaborador ya forma parte de tu equipo activo.',
         );
       }
-
-      const rol = await tx.rol.findUnique({
-        where: { nombre: ROL_PERSONAL_CONTROL, deletedAt: null },
-        select: { id: true },
-      });
-      if (!rol) {
-        throw new InternalServerErrorException('El rol Personal de control no está configurado.');
-      }
-
-      await tx.usuario_Rol.createMany({
-        data: { usuarioId: colaboradorId, rolId: rol.id },
-        skipDuplicates: true,
-      });
-
-      const include = {
-        colaborador: {
-          include: { estudiante: { select: { cod_sis: true } } },
-        },
-      } as const;
-      const pendiente = relaciones[0];
-      if (pendiente) {
-        return tx.docenteColaborador.update({
-          where: { id: pendiente.id },
-          data: { estadoSolicitud: EstadoSolicitud.APROBADO, fechaSolicitud: new Date() },
-          include,
-        });
-      }
-
-      return tx.docenteColaborador.create({
-        data: { docenteId, colaboradorId, estadoSolicitud: EstadoSolicitud.APROBADO },
-        include,
-      });
-    });
+      throw error;
+    }
 
     return this.mapearNominaItem(nueva, docenteId);
   }
