@@ -187,7 +187,7 @@ export class ObservacionesPdfService {
       .fillColor('#0f2c59')
       .font('Helvetica-Bold')
       .fontSize(10.5)
-      .text('UNIVERSIDAD MAYOR DE SAN SIMÓN', startX, 33, {
+      .text('Universidad Mayor de San Simón', startX, 33, {
         align: 'center',
         width,
       });
@@ -196,7 +196,7 @@ export class ObservacionesPdfService {
       .fillColor('#334155')
       .font('Helvetica-Bold')
       .fontSize(8.5)
-      .text('FACULTAD DE CIENCIAS Y TECNOLOGÍA', startX, 46, {
+      .text('Facultad de Ciencias y Tecnología', startX, 46, {
         align: 'center',
         width,
       });
@@ -206,7 +206,7 @@ export class ObservacionesPdfService {
       .font('Helvetica')
       .fontSize(7)
       .text(
-        'SULLU — SISTEMA INTEGRAL DE CONTROL DE ASISTENCIA A EXÁMENES',
+        'Sullu — Sistema integral de control de asistencia a exámenes',
         startX,
         58,
         { align: 'center', width },
@@ -216,7 +216,7 @@ export class ObservacionesPdfService {
       .fillColor('#0f2c59')
       .font('Helvetica-Bold')
       .fontSize(12)
-      .text('REPORTE DE OBSERVACIONES DE INGRESO', startX, 72, {
+      .text('Reporte de observaciones de ingreso', startX, 72, {
         align: 'center',
         width,
       });
@@ -373,18 +373,18 @@ export class ObservacionesPdfService {
     totalGeneral: number,
   ) {
     const columnas = [
-      { key: 'hora', titulo: 'HORA', width: 55, align: 'center' as const },
-      { key: 'sis', titulo: 'CÓDIGO SIS', width: 75, align: 'center' as const },
+      { key: 'hora', titulo: 'Hora', width: 55, align: 'center' as const },
+      { key: 'sis', titulo: 'Código SIS', width: 75, align: 'center' as const },
       {
         key: 'estudiante',
-        titulo: 'ESTUDIANTE',
+        titulo: 'Estudiante',
         width: 175,
         align: 'left' as const,
       },
-      { key: 'motivo', titulo: 'MOTIVO', width: 120, align: 'center' as const },
+      { key: 'motivo', titulo: 'Motivo', width: 120, align: 'center' as const },
       {
         key: 'registradoPor',
-        titulo: 'REGISTRADO POR',
+        titulo: 'Registrado por',
         width: 117,
         align: 'left' as const,
       },
@@ -561,7 +561,7 @@ export class ObservacionesPdfService {
       .font('Helvetica-Bold')
       .fontSize(8)
       .text(
-        `TOTAL GENERAL: ${totalGeneral} OBSERVACIONES`,
+        `Total general: ${totalGeneral} observaciones`,
         startX + 10,
         currentY + 6,
         {

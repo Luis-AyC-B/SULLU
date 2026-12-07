@@ -115,7 +115,7 @@ export class AsistenciaPdfService {
       .fillColor('#0f2c59')
       .font('Helvetica-Bold')
       .fontSize(12)
-      .text('UNIVERSIDAD MAYOR DE SAN SIMÓN', startX, 42, {
+      .text('Universidad Mayor de San Simón', startX, 42, {
         align: 'center',
         width,
       });
@@ -124,7 +124,7 @@ export class AsistenciaPdfService {
       .fillColor('#334155')
       .font('Helvetica-Bold')
       .fontSize(9.5)
-      .text('FACULTAD DE CIENCIAS Y TECNOLOGÍA', startX, 57, {
+      .text('Facultad de Ciencias y Tecnología', startX, 57, {
         align: 'center',
         width,
       });
@@ -134,7 +134,7 @@ export class AsistenciaPdfService {
       .font('Helvetica')
       .fontSize(7.5)
       .text(
-        'SULLU — SISTEMA INTEGRAL DE CONTROL DE ASISTENCIA A EXÁMENES',
+        'Sullu — Sistema integral de control de asistencia a exámenes',
         startX,
         70,
         { align: 'center', width },
@@ -144,7 +144,7 @@ export class AsistenciaPdfService {
       .fillColor('#0f2c59')
       .font('Helvetica-Bold')
       .fontSize(13)
-      .text('REPORTE OFICIAL DE ASISTENCIA A EXAMEN', startX, 86, {
+      .text('Reporte oficial de asistencia a examen', startX, 86, {
         align: 'center',
         width,
       });
@@ -259,28 +259,28 @@ export class AsistenciaPdfService {
     const ausentes = Math.max(0, data.totalHabilitados - data.totalIngresos);
     const metricas = [
       {
-        titulo: 'HABILITADOS',
+        titulo: 'Habilitados',
         valor: String(data.totalHabilitados),
         subtexto: '100% estudiantes',
         color: '#0284c7',
         bg: '#f0f9ff',
       },
       {
-        titulo: 'INGRESADOS',
+        titulo: 'Ingresados',
         valor: String(data.totalIngresos),
         subtexto: `${data.porcentajeAsistencia}% asistencia`,
         color: '#16a34a',
         bg: '#f0fdf4',
       },
       {
-        titulo: 'AUSENTES',
+        titulo: 'Ausentes',
         valor: String(ausentes),
         subtexto: `${Math.max(0, 100 - data.porcentajeAsistencia)}% inasistencia`,
         color: '#dc2626',
         bg: '#fef2f2',
       },
       {
-        titulo: 'EFECTIVIDAD',
+        titulo: 'Efectividad',
         valor: `${data.porcentajeAsistencia}%`,
         subtexto: 'Asistencia neta',
         color: '#7c3aed',
@@ -337,19 +337,19 @@ export class AsistenciaPdfService {
   ) {
     const columnas = [
       { key: 'num', titulo: '#', width: 22, align: 'center' as const },
-      { key: 'hora', titulo: 'HORA', width: 42, align: 'center' as const },
-      { key: 'sis', titulo: 'CÓDIGO SIS', width: 62, align: 'center' as const },
+      { key: 'hora', titulo: 'Hora', width: 42, align: 'center' as const },
+      { key: 'sis', titulo: 'Código SIS', width: 62, align: 'center' as const },
       {
         key: 'nombre',
-        titulo: 'ESTUDIANTE',
+        titulo: 'Estudiante',
         width: 156,
         align: 'left' as const,
       },
-      { key: 'metodo', titulo: 'MÉTODO', width: 46, align: 'center' as const },
-      { key: 'estado', titulo: 'ESTADO', width: 56, align: 'center' as const },
+      { key: 'metodo', titulo: 'Método', width: 46, align: 'center' as const },
+      { key: 'estado', titulo: 'Estado', width: 56, align: 'center' as const },
       {
         key: 'excepcional',
-        titulo: 'CASO EXCEPCIONAL',
+        titulo: 'Caso excepcional',
         width: 148,
         align: 'left' as const,
       },

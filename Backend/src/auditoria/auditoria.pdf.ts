@@ -211,8 +211,15 @@ class DocumentoAuditoria {
   private nuevaPagina() {
     this.paginas.push([]);
     this.rect(0, 0, W, 7, AZUL);
-    this.texto('EXACONTROL', M, 25, 19, true, AZUL);
-    this.texto('REPORTE DE AUDITORÍA', W - M - 205, 30, 12, true, AZUL);
+    this.texto('ExaControl', M, 25, 19, true, AZUL);
+    this.texto(
+      'Reporte de auditoría',
+      W - M - anchoTexto('Reporte de auditoría', 12) - 10,
+      30,
+      12,
+      true,
+      AZUL,
+    );
     if (this.paginas.length === 1) {
       this.texto(
         'Historial de operaciones del sistema',
@@ -223,9 +230,9 @@ class DocumentoAuditoria {
         GRIS,
       );
       this.rect(M, 79, ANCHO, 56, FONDO, true);
-      this.texto('PERIODO', M + 12, 87, 8, true, GRIS);
+      this.texto('Periodo', M + 12, 87, 8, true, GRIS);
       this.texto(this.reporte.periodo, M + 12, 101, 11, true, AZUL);
-      this.texto('TOTAL DE OPERACIONES', M + 260, 87, 8, true, GRIS);
+      this.texto('Total de operaciones', M + 260, 87, 8, true, GRIS);
       this.texto(
         `Total de operaciones: ${this.reporte.eventos.length}`,
         M + 260,
@@ -234,7 +241,7 @@ class DocumentoAuditoria {
         true,
       );
       this.texto(
-        'GENERADO EN HORA DE BOLIVIA (UTC-4)',
+        'Generado en hora de Bolivia (UTC-4)',
         M + 491,
         87,
         8,
@@ -291,12 +298,12 @@ class DocumentoAuditoria {
   private cabeceraListado() {
     this.cabecera(
       [
-        'FECHA / OPERACIÓN',
-        'RESPONSABLE',
-        'ACCIÓN',
-        'TABLA',
-        'REGISTRO AFECTADO',
-        'DETALLE',
+        'Fecha / operación',
+        'Responsable',
+        'Acción',
+        'Tabla',
+        'Registro afectado',
+        'Detalle',
       ],
       this.columnas,
       M,
