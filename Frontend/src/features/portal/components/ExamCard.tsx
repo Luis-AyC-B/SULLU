@@ -139,7 +139,7 @@ export function ExamCard({
       <div className="flex flex-1 flex-col">
         {/* Fila superior: Carrera + chip de estado (hace wrap si no cabe) */}
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+          <span className="text-xs font-semibold text-muted-foreground">
             {examen.carrera}
           </span>
 

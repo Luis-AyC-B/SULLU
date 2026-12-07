@@ -118,10 +118,10 @@ export function StudentExamsView() {
       {/* Encabezado principal */}
       <div className="mb-6 flex flex-col justify-between gap-2 border-b border-border pb-4 sm:flex-row sm:items-end">
         <div className="min-w-0">
-          <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
+          <h1 className="text-headline text-primary">
             Mis exámenes
           </h1>
-          <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
+          <p className="mt-1 text-body text-muted-foreground">
             Exámenes en los que estás habilitado para rendir evaluación
           </p>
         </div>
@@ -231,7 +231,7 @@ export function StudentExamsView() {
               <div>
                 <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="text-sm font-bold uppercase tracking-wider text-foreground">
+                    <h3 className="text-sm font-bold text-foreground">
                       Próximos y recientes
                     </h3>
                     <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
@@ -269,7 +269,7 @@ export function StudentExamsView() {
               {finalizadas.length > 0 && (
                 <div className="border-t border-border/60 pt-2">
                   <div className="mb-3 flex items-center gap-2">
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                    <h3 className="text-xs font-bold text-muted-foreground">
                       Evaluaciones finalizadas
                     </h3>
                     <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">

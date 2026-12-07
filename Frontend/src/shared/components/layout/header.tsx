@@ -31,27 +31,33 @@ interface SessionUserWithRoles {
   permisos?: string[];
 }
 
+function formatRolSentenceCase(value: string): string {
+  const clean = value.trim().toLowerCase();
+  if (!clean) return "Usuario";
+  return clean.charAt(0).toUpperCase() + clean.slice(1);
+}
+
 function getRolDisplayName(session: SessionUserWithRoles | null | undefined): string {
-  // Si viene el nombre del rol desde el backend, usarlo directamente
+  // Si viene el nombre del rol desde el backend, usarlo en formato oración
   if (session?.user?.rol) {
-    return String(session.user.rol).toUpperCase();
+    return formatRolSentenceCase(String(session.user.rol));
   }
   if (session?.user?.role) {
-    return String(session.user.role).toUpperCase();
+    return formatRolSentenceCase(String(session.user.role));
   }
 
   // Portal del estudiante (HU6): su sesión solo tiene el permiso portal_estudiante
   if (session?.user?.permisos?.includes("portal_estudiante")) {
-    return "ESTUDIANTE";
+    return "Estudiante";
   }
 
   // Fallback: inferir del correo (solo si el backend no envió el rol)
   const email = session?.user?.email?.toLowerCase() || "";
-  if (email.includes("admin")) return "ADMINISTRADOR";
-  if (email.includes("control")) return "CONTROL DE INGRESO";
-  if (email.includes("docente")) return "DOCENTE";
+  if (email.includes("admin")) return "Administrador";
+  if (email.includes("control")) return "Control de ingreso";
+  if (email.includes("docente")) return "Docente";
 
-  return "USUARIO";
+  return "Usuario";
 }
 
 interface HeaderProps {
@@ -97,7 +103,7 @@ export function Header({ showProfile = true }: HeaderProps = {}) {
   const nombre = session?.user?.name || cached?.nombre || "Usuario";
   const rol = session
     ? getRolDisplayName(session)
-    : (cached?.rol ?? "Usuario").toUpperCase();
+    : formatRolSentenceCase(cached?.rol ?? "Usuario");
   
   // Iniciales para el avatar circular
   const iniciales = nombre
@@ -187,8 +193,8 @@ export function Header({ showProfile = true }: HeaderProps = {}) {
 
       {/* Extremo Superior Derecho: Sección Usuario (Rol, Nombre y Avatar interactivo) */}
       <div className="relative flex items-center gap-2 md:gap-3 shrink-0" ref={menuRef}>
-        {/* Rol Badge (diseño oficial: azul oscuro, borde sutil, texto blanco en mayúsculas) */}
-        <div className="hidden sm:inline-flex items-center justify-center rounded-full bg-[#001f45]/70 border border-white/20 px-3 py-1 text-xs font-bold tracking-wider text-white shadow-inner uppercase">
+        {/* Rol Badge */}
+        <div className="hidden sm:inline-flex items-center justify-center rounded-full bg-[#001f45]/70 border border-white/20 px-3 py-1 text-xs font-semibold text-white shadow-inner">
           {rol}
         </div>
 
@@ -217,7 +223,7 @@ export function Header({ showProfile = true }: HeaderProps = {}) {
               <p className="text-sm font-semibold text-slate-900 truncate">{nombre}</p>
               <div className="flex items-center gap-1.5 mt-1">
                 <span className="inline-block h-2 w-2 rounded-full bg-[#E30613]"></span>
-                <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">
+                <p className="text-xs font-medium text-slate-500">
                   {rol}
                 </p>
               </div>

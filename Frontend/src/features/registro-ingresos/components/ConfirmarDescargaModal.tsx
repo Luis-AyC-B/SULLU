@@ -77,7 +77,7 @@ export function ConfirmarDescargaModal({
           {/* Detalles de filtros aplicados si existen */}
           {filtrosDetalle && (filtrosDetalle.facultad || filtrosDetalle.carrera || filtrosDetalle.docente || filtrosDetalle.examen) && (
             <div className="rounded-xl border border-border/70 bg-muted/30 p-3 text-xs space-y-1 text-gray-600">
-              <p className="font-semibold text-gray-800 text-[11px] uppercase tracking-wider">
+              <p className="font-semibold text-gray-800 text-xs">
                 Filtros aplicados:
               </p>
               {filtrosDetalle.facultad && (

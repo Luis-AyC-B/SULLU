@@ -4,7 +4,7 @@ import type { ModuloPermisos } from "../types/role.types";
 export const modulosPermisos: ModuloPermisos[] = [
   {
     clave: "usuarios",
-    label: "USUARIOS",
+    label: "Usuarios",
     permisoVer: { clave: "usuarios.ver", label: "Ver usuarios" },
     acciones: [
       { clave: "usuarios.crear", label: "Crear usuarios" },
@@ -14,7 +14,7 @@ export const modulosPermisos: ModuloPermisos[] = [
   },
   {
     clave: "roles",
-    label: "ROLES",
+    label: "Roles",
     permisoVer: { clave: "roles.ver", label: "Ver roles" },
     acciones: [
       { clave: "roles.crear", label: "Crear roles" },
@@ -24,7 +24,7 @@ export const modulosPermisos: ModuloPermisos[] = [
   },
   {
     clave: "estudiantes",
-    label: "ESTUDIANTES",
+    label: "Estudiantes",
     permisoVer: { clave: "estudiantes.ver", label: "Ver estudiantes" },
     acciones: [
       { clave: "estudiantes.cargar", label: "Cargar estudiantes" },
@@ -33,7 +33,7 @@ export const modulosPermisos: ModuloPermisos[] = [
   },
   {
     clave: "examenes",
-    label: "EXÁMENES",
+    label: "Exámenes",
     permisoVer: { clave: "examenes.ver", label: "Ver exámenes" },
     acciones: [
       { clave: "examenes.crear", label: "Crear exámenes" },
@@ -43,7 +43,7 @@ export const modulosPermisos: ModuloPermisos[] = [
   },
   {
     clave: "ambientes",
-    label: "AMBIENTES",
+    label: "Ambientes",
     permisoVer: { clave: "ambientes.ver", label: "Ver ambientes" },
     acciones: [
       { clave: "ambientes.editar", label: "Editar ambiente" },
@@ -53,7 +53,7 @@ export const modulosPermisos: ModuloPermisos[] = [
   },
   {
     clave: "control_ingreso",
-    label: "CONTROL DE INGRESO",
+    label: "Control de ingreso",
     permisoVer: {
       clave: "control_ingreso.ver_examenes_asignados",
       label: "Ver exámenes asignados",
@@ -65,13 +65,13 @@ export const modulosPermisos: ModuloPermisos[] = [
   },
   {
     clave: "registro_ingresos",
-    label: "REGISTRO DE INGRESOS",
+    label: "Registro de ingresos",
     permisoVer: { clave: "registro_ingresos.ver", label: "Ver ingresos" },
     acciones: [],
   },
   {
     clave: "incidencias",
-    label: "INCIDENCIAS",
+    label: "Incidencias",
     permisoVer: { clave: "incidencias.ver", label: "Ver incidencias" },
     acciones: [
       { clave: "incidencias.registrar", label: "Registrar incidencias" },
@@ -79,7 +79,7 @@ export const modulosPermisos: ModuloPermisos[] = [
   },
   {
     clave: "colaboradores",
-    label: "COLABORADORES",
+    label: "Colaboradores",
     permisoVer: { clave: "colaboradores.ver", label: "Ver nómina" },
     acciones: [
       { clave: "colaboradores.solicitar", label: "Solicitar colaborador" },

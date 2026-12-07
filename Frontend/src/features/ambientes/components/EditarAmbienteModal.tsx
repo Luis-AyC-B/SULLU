@@ -73,7 +73,7 @@ export function EditarAmbienteModal({
         {/* Formulario */}
         <form onSubmit={handleSubmit} className="p-5 space-y-5">
           <div className="space-y-2">
-            <label className="text-xs font-semibold text-foreground/80 uppercase tracking-wider block">
+            <label className="text-xs font-semibold text-foreground/80 block">
               Estado del aula
             </label>
 

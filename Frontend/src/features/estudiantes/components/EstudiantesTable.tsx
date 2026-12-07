@@ -41,20 +41,20 @@ export function EstudiantesTable({
         <Table>
           <TableHeader className="bg-slate-50/70 border-b border-slate-200">
             <TableRow>
-              <TableHead className="py-3 pl-5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <TableHead className="py-3 pl-5 text-xs font-semibold text-slate-500">
                 Estudiante
               </TableHead>
-              <TableHead className="py-3 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <TableHead className="py-3 text-xs font-semibold text-slate-500">
                 Código
               </TableHead>
-              <TableHead className="py-3 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <TableHead className="py-3 text-xs font-semibold text-slate-500">
                 Estado
               </TableHead>
-              <TableHead className="py-3 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <TableHead className="py-3 text-xs font-semibold text-slate-500">
                 Motivo
               </TableHead>
               {canHabilitar && (
-                <TableHead className="py-3 pr-5 text-right text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <TableHead className="py-3 pr-5 text-right text-xs font-semibold text-slate-500">
                   Inhabilitar
                 </TableHead>
               )}

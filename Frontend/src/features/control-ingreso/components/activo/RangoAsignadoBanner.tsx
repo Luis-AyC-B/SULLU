@@ -44,7 +44,7 @@ export function RangoAsignadoBanner({ miGrupo }: RangoAsignadoBannerProps) {
         </span>
         <div className="min-w-0">
           <p
-            className="text-[11px] font-bold uppercase tracking-widest leading-none mb-1"
+            className="text-xs font-semibold leading-none mb-1"
             style={{ color: "#002D62" }}
           >
             {miGrupo.nombreLista

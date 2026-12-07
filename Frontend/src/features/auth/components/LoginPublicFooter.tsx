@@ -20,13 +20,13 @@ export function LoginPublicFooter() {
           </span>
           <span className="hidden sm:inline-block text-slate-500 font-light">|</span>
           <span className="text-xs text-slate-300 hidden sm:inline-block">
-            Sistema de Control de Exámenes
+            Sistema de control de exámenes
           </span>
         </div>
 
         {/* Centro: Copyright y Dirección institucional */}
         <div className="text-[11px] text-slate-400">
-          © 2026 Universidad — Dirección de Tecnología Educativa. Todos los derechos reservados.
+          © 2026 Universidad — Dirección de tecnología educativa. Todos los derechos reservados.
         </div>
 
         {/* Lado Derecho: Identidad UMSS Dark Mode */}

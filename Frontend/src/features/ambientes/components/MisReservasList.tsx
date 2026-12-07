@@ -91,7 +91,7 @@ export function MisReservasList({
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between text-xs text-muted-foreground font-medium uppercase tracking-wider">
+      <div className="flex items-center justify-between text-xs text-muted-foreground font-medium">
         <span>{reservas.length} {reservas.length === 1 ? "reserva" : "reservas"}</span>
       </div>
 

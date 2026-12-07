@@ -97,7 +97,7 @@ export function RoleFormModal({
         <form onSubmit={handleSubmit} className="flex min-w-0 flex-col gap-5">
           <div>
             <label className="text-label mb-1.5 block text-foreground">
-              NOMBRE DEL ROL
+              Nombre del rol
             </label>
             <Input
               {...form.register("nombre")}
@@ -114,7 +114,7 @@ export function RoleFormModal({
 
           <div>
             <label className="text-label mb-1.5 block text-foreground">
-              DESCRIPCIÓN
+              Descripción
             </label>
             <Input
               {...form.register("descripcion")}
@@ -134,7 +134,7 @@ export function RoleFormModal({
           {!esEdicionDeBase && (
             <div>
               <label className="text-label mb-1.5 block text-foreground">
-                PLANTILLAS
+                Plantillas
               </label>
               <Select onValueChange={aplicarPlantilla}>
                 <SelectTrigger>

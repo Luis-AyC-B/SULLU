@@ -310,9 +310,9 @@ export function RegistrarCasoExcepcionalModal({
 
               {/* Campos del formulario */}
               <div className="px-6 py-4 flex flex-col gap-4">
-                {/* Campo CÓDIGO SIS con buscador predictivo */}
+                {/* Campo Código SIS con buscador predictivo */}
                 <div className="flex flex-col gap-1.5 relative" ref={dropdownRef}>
-                  <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                  <label className="text-xs font-semibold text-muted-foreground">
                     Código SIS
                   </label>
                   <div className="relative">
@@ -382,7 +382,7 @@ export function RegistrarCasoExcepcionalModal({
                 {/* Campos autocompletados (no editables) */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="flex flex-col gap-1.5">
-                    <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                    <label className="text-xs font-semibold text-muted-foreground">
                       Nombre
                     </label>
                     <Input
@@ -396,7 +396,7 @@ export function RegistrarCasoExcepcionalModal({
                   </div>
 
                   <div className="flex flex-col gap-1.5">
-                    <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                    <label className="text-xs font-semibold text-muted-foreground">
                       Apellido
                     </label>
                     <Input
@@ -410,10 +410,10 @@ export function RegistrarCasoExcepcionalModal({
                   </div>
                 </div>
 
-                {/* Campo CASO EXCEPCIONAL */}
+                {/* Campo Caso excepcional */}
                 <div className="flex flex-col gap-1.5">
                   <div className="flex items-center justify-between">
-                    <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                    <label className="text-xs font-semibold text-muted-foreground">
                       Caso excepcional
                     </label>
                     <span

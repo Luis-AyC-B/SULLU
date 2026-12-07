@@ -193,8 +193,8 @@ export function SolicitarColaboradorModal({
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* 1. CAMPO CÓDIGO SIS CON BÚSQUEDA Y AUTOCOMPLETADO */}
           <div className="relative" ref={dropdownRef}>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-              CÓDIGO SIS
+            <label className="block text-xs font-bold text-slate-700 mb-1.5">
+              Código SIS
             </label>
             <div className="relative">
               <input
@@ -253,8 +253,8 @@ export function SolicitarColaboradorModal({
 
           {/* 2. CAMPO NOMBRE (Autocompletado, no se edita a mano) */}
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-              NOMBRE
+            <label className="block text-xs font-bold text-slate-700 mb-1.5">
+              Nombre
             </label>
             <input
               type="text"
@@ -268,8 +268,8 @@ export function SolicitarColaboradorModal({
 
           {/* 3. CAMPO APELLIDO (Autocompletado, no se edita a mano) */}
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-              APELLIDO
+            <label className="block text-xs font-bold text-slate-700 mb-1.5">
+              Apellido
             </label>
             <input
               type="text"

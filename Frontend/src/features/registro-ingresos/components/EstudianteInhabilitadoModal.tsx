@@ -61,7 +61,7 @@ export function EstudianteInhabilitadoModal({
 
           {/* Motivo de inhabilitación */}
           <div className="mt-5 w-full rounded-xl border border-red-200/80 bg-red-50/60 p-3.5 text-left">
-            <p className="text-xs font-semibold text-red-900 uppercase tracking-wide">
+            <p className="text-xs font-semibold text-red-900">
               Motivo
             </p>
             <p className="mt-1 text-sm text-red-700">

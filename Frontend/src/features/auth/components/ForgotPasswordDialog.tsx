@@ -105,7 +105,7 @@ export function ForgotPasswordDialog({
             <div className="space-y-1.5">
               <label
                 htmlFor="recovery-email"
-                className="text-xs font-semibold tracking-wider text-muted-foreground uppercase"
+                className="text-xs font-semibold text-muted-foreground"
               >
                 Correo institucional
               </label>

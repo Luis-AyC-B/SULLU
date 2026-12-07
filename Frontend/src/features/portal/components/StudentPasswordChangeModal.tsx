@@ -76,7 +76,7 @@ export function StudentPasswordChangeModal({
       <DialogContent showCloseButton={false} className="max-w-md p-6">
         <DialogTitle className="text-lg font-bold text-foreground flex items-center gap-2">
           <KeyRound className="h-5 w-5 text-primary" />
-          Cambio Obligatorio de Contraseña
+          Cambio obligatorio de contraseña
         </DialogTitle>
 
         <div className="mt-2 text-xs text-muted-foreground flex items-start gap-2 rounded-lg bg-amber-500/10 p-3 text-amber-800 dark:text-amber-200">

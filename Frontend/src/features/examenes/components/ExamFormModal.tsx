@@ -115,8 +115,8 @@ export function ExamFormModal({
 
         {/* Formulario Modular */}
         <form onSubmit={handleSubmit(handleFormSubmit)} className="p-6 space-y-4">
-          {/* MATERIA */}
-          <FormField label="MATERIA" error={errors.materiaId?.message}>
+          {/* Materia */}
+          <FormField label="Materia" error={errors.materiaId?.message}>
             <select {...register("materiaId")} className={inputStyle}>
               <option value="" disabled hidden>Materias asignadas</option>
               {materias.map((m: MateriaOption) => (
@@ -125,8 +125,8 @@ export function ExamFormModal({
             </select>
           </FormField>
 
-          {/* TIPO DE EXAMEN */}
-          <FormField label="TIPO DE EXAMEN" error={errors.tipoExamen?.message}>
+          {/* Tipo de examen */}
+          <FormField label="Tipo de examen" error={errors.tipoExamen?.message}>
             <select {...register("tipoExamen")} className={inputStyle}>
               <option value="" disabled hidden>Primer parcial</option>
               <option value="Primer parcial">Primer parcial</option>
@@ -136,8 +136,8 @@ export function ExamFormModal({
             </select>
           </FormField>
 
-          {/* AMBIENTE */}
-          <FormField label="AMBIENTE" error={errors.ambienteId?.message}>
+          {/* Ambiente */}
+          <FormField label="Ambiente" error={errors.ambienteId?.message}>
             <select {...register("ambienteId")} className={inputStyle}>
               <option value="" disabled hidden>Seleccionar ambiente reservado</option>
               {ambienteOptions.map((a: AmbienteOption) => (
@@ -148,8 +148,8 @@ export function ExamFormModal({
             </select>
           </FormField>
 
-          {/* NORMAS DEL EXAMEN */}
-          <FormField label="NORMAS DEL EXAMEN" error={errors.normas?.message}>
+          {/* Normas del examen */}
+          <FormField label="Normas del examen" error={errors.normas?.message}>
             <textarea
               {...register("normas")}
               rows={3}

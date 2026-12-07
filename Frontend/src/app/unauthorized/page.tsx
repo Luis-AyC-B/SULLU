@@ -30,7 +30,7 @@ function UnauthorizedContent() {
 
         <p className="mt-2 text-sm text-slate-600 leading-relaxed">
           Tu cuenta o rol actual no cuenta con los permisos necesarios para acceder a la sección{' '}
-          <span className="font-semibold text-slate-800 uppercase tracking-wide">
+          <span className="font-semibold text-slate-800">
             {modulo}
           </span>.
         </p>

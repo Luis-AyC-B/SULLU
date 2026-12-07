@@ -35,11 +35,11 @@ export function SeleccionExamenView() {
     <div className="w-full pb-20 md:pb-8 animate-in fade-in duration-300">
       {/* Header Superior según Mockup */}
       <div className="mb-6">
-        <p className="hidden md:block text-[11px] font-bold tracking-wider text-slate-500 uppercase mb-1">
-          PERSONAL DE CONTROL
+        <p className="hidden md:block text-xs font-semibold text-slate-500 mb-1">
+          Personal de control
         </p>
         <div className="flex items-center justify-between gap-3 mb-4">
-          <h1 className="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">
+          <h1 className="text-headline text-primary">
             Control de ingreso
           </h1>
           <ConnectionStatusBadge status="sincronizado" />

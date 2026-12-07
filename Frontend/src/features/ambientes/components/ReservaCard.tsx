@@ -22,7 +22,7 @@ export function ReservaCard({ reserva, onCancelar, canCancelar = false }: Reserv
           </span>
         </div>
 
-        <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase mb-1">
+        <p className="text-xs font-semibold text-muted-foreground mb-1">
           {reserva.facultad || "FCyT"}
         </p>
 

@@ -44,7 +44,7 @@ function Seccion({ id, paso, titulo, descripcion, children }: SeccionProps) {
   return (
     <Card aria-labelledby={id}>
       <CardHeader>
-        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        <p className="text-xs font-semibold text-muted-foreground">
           Paso {paso} de 3
         </p>
         <h2 id={id} className="text-title text-primary">

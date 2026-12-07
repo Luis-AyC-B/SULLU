@@ -150,7 +150,7 @@ export function UserFormModal({
         >
           {/* Nombre */}
           <div className="space-y-1.5">
-            <label className="text-label uppercase text-muted-foreground">
+            <label className="text-label text-muted-foreground">
               Nombre
             </label>
             <Input placeholder="Juan" {...register("nombre")} />
@@ -163,7 +163,7 @@ export function UserFormModal({
 
           {/* Apellidos */}
           <div className="space-y-1.5">
-            <label className="text-label uppercase text-muted-foreground">
+            <label className="text-label text-muted-foreground">
               Apellidos
             </label>
             <Input placeholder="García Pérez" {...register("apellido")} />
@@ -177,7 +177,7 @@ export function UserFormModal({
           {/* Correo institucional: solo en creación, no se edita */}
           {!isEdit && (
             <div className="space-y-1.5">
-              <label className="text-label uppercase text-muted-foreground">
+              <label className="text-label text-muted-foreground">
                 Correo institucional
               </label>
               <Input
@@ -195,7 +195,7 @@ export function UserFormModal({
 
           {/* Teléfono */}
           <div className="space-y-1.5">
-            <label className="text-label uppercase text-muted-foreground">
+            <label className="text-label text-muted-foreground">
               Teléfono
             </label>
             <Input placeholder="+123 000000" {...register("telefono")} />
@@ -208,7 +208,7 @@ export function UserFormModal({
 
           {/* Roles: multi-select con checkboxes (un usuario puede tener más de uno) */}
           <div className="space-y-1.5">
-            <label className="text-label uppercase text-muted-foreground">
+            <label className="text-label text-muted-foreground">
               Rol
             </label>
             <Controller
@@ -251,8 +251,8 @@ export function UserFormModal({
           {/* Alcances (Facultad, Carrera opcional, Materia opcional) */}
           <div className="space-y-4 border-t border-border pt-4">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-              <label className="text-label uppercase text-muted-foreground">
-                Alcance (Facultad / Carrera / Materia)
+              <label className="text-label text-muted-foreground">
+                Alcance (facultad / carrera / materia)
               </label>
               <Button
                 type="button"
@@ -447,7 +447,7 @@ export function UserFormModal({
           {/* Contraseña temporal: informativa, no editable. La genera el backend */}
           {!isEdit && (
             <div className="space-y-1.5">
-              <label className="text-label uppercase text-muted-foreground">
+              <label className="text-label text-muted-foreground">
                 Contraseña temporal
               </label>
               <Input

@@ -51,9 +51,9 @@ export function BusquedaEstudianteStep({
       <form onSubmit={handleSubmit} className="flex flex-col gap-1.5">
         <label
           htmlFor="busqueda-input"
-          className="text-[11px] font-bold text-slate-600 tracking-wider uppercase"
+          className="text-xs font-semibold text-slate-600"
         >
-          CÓDIGO SIS / NOMBRE
+          Código SIS / nombre
         </label>
 
         {/* Layout Desktop: Input + Botón en línea / Mobile: Input arriba, Botón abajo */}

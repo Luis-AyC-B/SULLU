@@ -75,7 +75,7 @@ export function RegisterIncidenceModal({
         className="max-h-[calc(100dvh-2rem)] gap-0 overflow-y-auto p-6 sm:max-w-[560px] sm:p-8"
       >
         <DialogTitle className="text-headline text-primary">
-          Registrar Observación
+          Registrar observación
         </DialogTitle>
         {/* El formulario se monta de nuevo cada vez que se abre el modal, así
             parte siempre de valores limpios (o de la precarga). */}

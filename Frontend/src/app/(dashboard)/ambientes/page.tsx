@@ -184,7 +184,7 @@ export default function AmbientesPage() {
             </div>
 
             {!isLoadingAmbientes && !errorAmbientes && (
-              <div className="flex items-center justify-between text-xs text-muted-foreground font-medium uppercase tracking-wider">
+              <div className="flex items-center justify-between text-xs text-muted-foreground font-medium">
                 <span>{ambientes.length} {ambientes.length === 1 ? "ambiente" : "ambientes"}</span>
               </div>
             )}

@@ -128,8 +128,8 @@ export function ConfirmarIngresoStep({
       <div className="p-3.5 md:p-4 rounded-2xl bg-slate-50/90 border border-slate-200/80 shadow-2xs">
         <div className="flex items-center gap-1.5 text-slate-500 mb-1">
           <Building2 className="h-3.5 w-3.5 text-slate-400" />
-          <p className="text-[10px] md:text-[11px] font-bold uppercase tracking-wider">
-            AMBIENTE DEL EXAMEN
+          <p className="text-xs font-semibold">
+            Ambiente del examen
           </p>
         </div>
         <p className="text-sm md:text-base font-bold text-slate-900">
@@ -142,7 +142,7 @@ export function ConfirmarIngresoStep({
         <div className="p-3.5 md:p-4 rounded-2xl bg-amber-50 border border-amber-200/90 text-amber-900 flex items-start gap-3 shadow-2xs">
           <AlertTriangle className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
           <div className="min-w-0">
-            <p className="text-xs font-bold uppercase tracking-wide text-amber-900">
+            <p className="text-xs font-bold text-amber-900">
               Estudiante fuera de tu fila asignada ({miGrupo.rango})
             </p>
             <p className="text-xs text-amber-800 mt-1 leading-relaxed">

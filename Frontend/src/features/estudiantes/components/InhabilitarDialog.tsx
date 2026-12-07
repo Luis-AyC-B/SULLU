@@ -80,7 +80,7 @@ export function InhabilitarDialog({
           </p>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-bold uppercase tracking-wider text-slate-700">
+            <label className="text-xs font-semibold text-slate-700">
               Motivo de inhabilitación <span className="text-rose-600">*</span>
             </label>
             <Input

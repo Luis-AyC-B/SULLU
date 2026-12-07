@@ -27,7 +27,7 @@ export function ExamenSelector({
         <div className="flex-1">
           <label
             htmlFor="examen-select"
-            className="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1.5"
+            className="block text-xs font-semibold text-slate-700 mb-1.5"
           >
             Examen a gestionar
           </label>
@@ -83,7 +83,7 @@ export function ExamenSelector({
             <span className="text-xl sm:text-2xl font-black text-[#002D62] leading-none">
               {totalEstudiantes}
             </span>
-            <span className="mt-1 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-500">
+            <span className="mt-1 text-[10px] sm:text-[11px] font-semibold text-slate-500">
               Total
             </span>
           </div>
@@ -93,7 +93,7 @@ export function ExamenSelector({
             <span className="text-xl sm:text-2xl font-black text-[#002D62] leading-none">
               {totalHabilitados}
             </span>
-            <span className="mt-1 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-500">
+            <span className="mt-1 text-[10px] sm:text-[11px] font-semibold text-slate-500">
               Habilitados
             </span>
           </div>

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Credencial Digital · EXACONTROL UMSS',
+  title: 'Credencial digital · ExaControl UMSS',
   description: 'Verificación de credencial digital y control de ingreso a exámenes',
   robots: {
     index: false,

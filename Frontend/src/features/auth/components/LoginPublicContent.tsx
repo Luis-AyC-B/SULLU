@@ -29,18 +29,18 @@ const MESES = [
 ];
 
 const MESES_ABREV = [
-  'ENE',
-  'FEB',
-  'MAR',
-  'ABR',
-  'MAY',
-  'JUN',
-  'JUL',
-  'AGO',
-  'SEP',
-  'OCT',
-  'NOV',
-  'DIC',
+  'Ene',
+  'Feb',
+  'Mar',
+  'Abr',
+  'May',
+  'Jun',
+  'Jul',
+  'Ago',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dic',
 ];
 
 /**
@@ -145,15 +145,15 @@ export function LoginPublicContent() {
             {/* Noticia 1: AVISO */}
             <article className="rounded-xl border border-slate-200/90 bg-white p-5 shadow-2xs hover:shadow-xs transition-shadow">
               <div className="flex items-center gap-2">
-                <span className="rounded bg-[#FEE2E2] px-2 py-0.5 text-[10px] font-extrabold tracking-wider text-[#DC2626]">
-                  AVISO
+                <span className="rounded bg-[#FEE2E2] px-2 py-0.5 text-[11px] font-bold text-[#DC2626]">
+                  Aviso
                 </span>
                 <span className="text-xs text-slate-400 font-medium">
-                  05 Sep 2026
+                  05 sep 2026
                 </span>
               </div>
               <h3 className="mt-2.5 text-sm sm:text-base font-bold text-slate-900 leading-snug hover:text-[#003770] transition-colors cursor-pointer">
-                Período de habilitaciones abierto para Exámenes de Septiembre
+                Período de habilitaciones abierto para exámenes de septiembre
               </h3>
               <p className="mt-1.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
                 Los docentes pueden proceder a habilitar a sus estudiantes desde el sistema. El plazo cierra el 08 de septiembre.
@@ -171,15 +171,15 @@ export function LoginPublicContent() {
             {/* Noticia 2: NOTICIAS */}
             <article className="rounded-xl border border-slate-200/90 bg-white p-5 shadow-2xs hover:shadow-xs transition-shadow">
               <div className="flex items-center gap-2">
-                <span className="rounded bg-[#E0F2FE] px-2 py-0.5 text-[10px] font-extrabold tracking-wider text-[#0284C7]">
-                  NOTICIAS
+                <span className="rounded bg-[#E0F2FE] px-2 py-0.5 text-[11px] font-bold text-[#0284C7]">
+                  Noticias
                 </span>
                 <span className="text-xs text-slate-400 font-medium">
-                  02 Sep 2026
+                  02 sep 2026
                 </span>
               </div>
               <h3 className="mt-2.5 text-sm sm:text-base font-bold text-slate-900 leading-snug hover:text-[#003770] transition-colors cursor-pointer">
-                Nuevos ambientes de examen habilitados en el Edificio B
+                Nuevos ambientes de examen habilitados en el edificio B
               </h3>
               <p className="mt-1.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
                 Se incorporan tres nuevas salas con capacidad para 40, 60 y 85 estudiantes respectivamente.
@@ -197,11 +197,11 @@ export function LoginPublicContent() {
             {/* Noticia 3: MANTENIMIENTO */}
             <article className="rounded-xl border border-slate-200/90 bg-white p-5 shadow-2xs hover:shadow-xs transition-shadow">
               <div className="flex items-center gap-2">
-                <span className="rounded bg-[#FEF3C7] px-2 py-0.5 text-[10px] font-extrabold tracking-wider text-[#D97706]">
-                  MANTENIMIENTO
+                <span className="rounded bg-[#FEF3C7] px-2 py-0.5 text-[11px] font-bold text-[#D97706]">
+                  Mantenimiento
                 </span>
                 <span className="text-xs text-slate-400 font-medium">
-                  28 Aug 2026
+                  28 ago 2026
                 </span>
               </div>
               <h3 className="mt-2.5 text-sm sm:text-base font-bold text-slate-900 leading-snug hover:text-[#003770] transition-colors cursor-pointer">
@@ -367,7 +367,7 @@ export function LoginPublicContent() {
                       title="Clic para ver detalles de la fecha"
                     >
                       <div className="flex flex-col items-center justify-center border-r border-slate-200 pr-3 min-w-[42px]">
-                        <span className="text-[9px] font-bold uppercase text-slate-400 group-hover:text-[#003770] transition-colors">
+                        <span className="text-[10px] font-bold text-slate-400 group-hover:text-[#003770] transition-colors">
                           {mesAbr}
                         </span>
                         <span className="text-sm font-black text-[#DC2626] leading-tight">

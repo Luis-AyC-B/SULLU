@@ -52,9 +52,9 @@ export function LoginPublicHelp() {
             <p className="mt-1 text-[11px] text-slate-500">Respuesta en 24 horas</p>
           </div>
 
-          {/* Tarjeta 3: Redes Sociales */}
+          {/* Tarjeta 3: Redes sociales */}
           <div id="contacto" className="flex flex-col items-center justify-center rounded-2xl bg-white p-6 text-center shadow-xs border border-slate-200/70 hover:shadow-md transition-shadow">
-            <h3 className="text-xs font-bold text-slate-900 mb-4">Redes Sociales</h3>
+            <h3 className="text-xs font-bold text-slate-900 mb-4">Redes sociales</h3>
             <div className="flex items-center justify-center gap-3">
               {/* Facebook */}
               <a

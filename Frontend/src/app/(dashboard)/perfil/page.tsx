@@ -46,7 +46,7 @@ export default function PerfilPage() {
           <div className="flex items-center gap-3 rounded-xl bg-muted/50 p-3.5">
             <User className="h-5 w-5 text-primary" />
             <div>
-              <p className="text-[11px] font-medium text-muted-foreground uppercase">Nombre Completo</p>
+              <p className="text-xs font-medium text-muted-foreground">Nombre completo</p>
               <p className="text-sm font-semibold text-foreground">{nombre}</p>
             </div>
           </div>
@@ -54,7 +54,7 @@ export default function PerfilPage() {
           <div className="flex items-center gap-3 rounded-xl bg-muted/50 p-3.5">
             <Mail className="h-5 w-5 text-primary" />
             <div>
-              <p className="text-[11px] font-medium text-muted-foreground uppercase">Correo Institucional</p>
+              <p className="text-xs font-medium text-muted-foreground">Correo institucional</p>
               <p className="text-sm font-semibold text-foreground">{email}</p>
             </div>
           </div>
@@ -62,7 +62,7 @@ export default function PerfilPage() {
           <div className="flex items-center gap-3 rounded-xl bg-muted/50 p-3.5">
             <Shield className="h-5 w-5 text-primary" />
             <div>
-              <p className="text-[11px] font-medium text-muted-foreground uppercase">Estado de la Cuenta</p>
+              <p className="text-xs font-medium text-muted-foreground">Estado de la cuenta</p>
               <p className="text-sm font-semibold text-emerald-600">Activo e identificado</p>
             </div>
           </div>

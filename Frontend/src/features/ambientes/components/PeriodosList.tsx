@@ -64,7 +64,7 @@ export function PeriodosList({
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-muted-foreground pb-1">
+      <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground pb-1">
         <span>Periodos del día</span>
         <span className="text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
           {libresCount} {libresCount === 1 ? "libre" : "libres"}

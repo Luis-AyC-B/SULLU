@@ -12,7 +12,7 @@ interface FormFieldProps {
 export function FormField({ label, error, children }: FormFieldProps) {
   return (
     <div>
-      <label className="block text-[11px] font-bold tracking-wide text-[#1A1D23] mb-1.5 uppercase">
+      <label className="block text-xs font-semibold text-[#1A1D23] mb-1.5">
         {label}
       </label>
       {children}

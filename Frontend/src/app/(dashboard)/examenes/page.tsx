@@ -186,7 +186,7 @@ export default function ExamenesPage() {
             <div className="flex items-center justify-between border-b border-gray-100 px-6 py-4">
               <div className="flex items-center gap-2 text-[#003770]">
                 <AlertTriangle className="h-5 w-5" />
-                <h3 className="text-base font-bold text-gray-900">Confirmar Edición</h3>
+                <h3 className="text-base font-bold text-gray-900">Confirmar edición</h3>
               </div>
               <button
                 type="button"

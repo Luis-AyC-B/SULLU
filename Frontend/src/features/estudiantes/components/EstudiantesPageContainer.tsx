@@ -132,7 +132,7 @@ export function EstudiantesPageContainer() {
               className="inline-flex items-center gap-2 rounded-lg bg-[#002D62] px-4 py-2.5 text-xs sm:text-sm font-medium text-white shadow-2xs hover:bg-[#00224d] transition-colors cursor-pointer"
             >
               <ClipboardCheck className="h-4 w-4" />
-              <span>Ir al módulo de Exámenes</span>
+              <span>Ir al módulo de exámenes</span>
             </Link>
           </div>
         </div>
@@ -171,7 +171,7 @@ export function EstudiantesPageContainer() {
                 </span>{" "}
                 Este examen se encuentra en estado{" "}
                 <span className="font-semibold">
-                  {estadoExamen || "FINALIZADO"}
+                  {estadoExamen === "CANCELADO" ? "cancelado" : "finalizado"}
                 </span>
                 . La lista de estudiantes y los estados de habilitación se
                 encuentran en modo solo lectura y no pueden modificarse.

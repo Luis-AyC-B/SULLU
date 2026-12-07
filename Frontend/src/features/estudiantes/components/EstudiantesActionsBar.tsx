@@ -19,10 +19,10 @@ export function EstudiantesActionsBar({
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+        <h1 className="text-headline text-primary">
           Estudiantes
         </h1>
-        <p className="mt-0.5 text-xs sm:text-sm text-muted-foreground">
+        <p className="mt-1 text-body text-muted-foreground">
           Gestiona la lista de asistencia por examen.
         </p>
       </div>

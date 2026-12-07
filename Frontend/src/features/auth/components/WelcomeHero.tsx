@@ -41,7 +41,7 @@ export function WelcomeHero({ onOpenLogin }: WelcomeHeroProps) {
         {/* Lado Derecho: Título del sistema, descripción y botón de acceso */}
         <div className="flex max-w-xl flex-col items-center text-center md:items-start md:text-left text-white">
           <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-white drop-shadow-md">
-            Sistema de Control de Exámenes Universitarios
+            Sistema de control de exámenes universitarios
           </h1>
           <p className="mt-3 text-xs sm:text-sm text-slate-100/95 leading-relaxed drop-shadow-sm">
             Plataforma institucional para la gestión, habilitación y control de

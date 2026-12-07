@@ -114,9 +114,9 @@ export function LoginForm({ onClose }: LoginFormProps = {}) {
           <div className="space-y-1.5">
             <label
               htmlFor="email-input"
-              className="block text-[11px] font-bold tracking-wider text-slate-700 uppercase"
+              className="block text-xs font-semibold text-slate-700"
             >
-              CORREO INSTITUCIONAL
+              Correo institucional
             </label>
             <Input
               id="email-input"

@@ -149,11 +149,11 @@ export function ContenidoValidarQr({ tokenOverride }: { tokenOverride?: string }
         <div className="bg-gradient-to-r from-blue-900 via-blue-800 to-indigo-900 px-5 py-4 text-white text-center">
           <div className="flex items-center justify-center gap-2">
             <ShieldCheck className="h-5 w-5 text-emerald-400" />
-            <h1 className="text-sm font-bold tracking-wider uppercase">
-              EXACONTROL · UMSS
+            <h1 className="text-sm font-bold tracking-wide">
+              ExaControl · UMSS
             </h1>
           </div>
-          <p className="text-xs text-blue-100 font-medium tracking-wide mt-0.5">
+          <p className="text-xs text-blue-100 font-medium mt-0.5">
             Credencial digital de acceso
           </p>
         </div>
@@ -176,7 +176,7 @@ export function ContenidoValidarQr({ tokenOverride }: { tokenOverride?: string }
                 <AlertTriangle className="h-8 w-8" />
               </div>
               <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-                Error de Conexión
+                Error de conexión
               </h2>
               <p className="mt-2 text-xs text-slate-600 dark:text-slate-400 max-w-xs leading-relaxed">
                 No pudimos conectar con el servidor de validación. Verifica que tu dispositivo esté conectado a la misma red o reintenta.
@@ -208,10 +208,10 @@ export function ContenidoValidarQr({ tokenOverride }: { tokenOverride?: string }
 
               <h2 className="text-lg font-bold text-slate-900 dark:text-white">
                 {datos.estado === 'EXPIRADO'
-                  ? 'Código QR Expirado'
+                  ? 'Código QR expirado'
                   : datos.estado === 'REVOCADO'
-                  ? 'Código QR Ya Utilizado / Revocado'
-                  : 'Código QR No Válido'}
+                  ? 'Código QR ya utilizado / revocado'
+                  : 'Código QR no válido'}
               </h2>
 
               <p className="mt-2 text-xs text-slate-600 dark:text-slate-400 max-w-xs leading-relaxed">
@@ -233,9 +233,9 @@ export function ContenidoValidarQr({ tokenOverride }: { tokenOverride?: string }
           {!isLoading && !isNetworkError && datos && datos.estado === 'VALIDO' && (
             <div className="flex flex-col items-center text-center">
               {/* Badge de Verificación */}
-              <div className="w-full flex items-center justify-center gap-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20 py-2.5 px-3 text-emerald-700 dark:text-emerald-300 font-bold text-xs uppercase tracking-wider mb-5">
+              <div className="w-full flex items-center justify-center gap-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20 py-2.5 px-3 text-emerald-700 dark:text-emerald-300 font-bold text-xs mb-5">
                 <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
-                Credencial Verificada y Activa
+                Credencial verificada y activa
               </div>
 
               {/* Fotografía de perfil del estudiante */}
@@ -273,8 +273,8 @@ export function ContenidoValidarQr({ tokenOverride }: { tokenOverride?: string }
               {/* Exámenes asignados / habilitados */}
               {datos.examenes && datos.examenes.length > 0 && (
                 <div className="mt-5 w-full text-left">
-                  <h3 className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
-                    Exámenes Habilitados ({datos.examenes.length})
+                  <h3 className="text-xs font-bold text-slate-500 dark:text-slate-400 mb-2">
+                    Exámenes habilitados ({datos.examenes.length})
                   </h3>
                   <div className="space-y-2">
                     {datos.examenes.map((ex) => (
@@ -285,7 +285,12 @@ export function ContenidoValidarQr({ tokenOverride }: { tokenOverride?: string }
                         <div className="flex items-center justify-between font-bold text-slate-900 dark:text-white">
                           <span className="line-clamp-1">{ex.nombre}</span>
                           <span className="ml-2 shrink-0 rounded-full bg-emerald-100 dark:bg-emerald-950 px-2 py-0.5 text-[10px] text-emerald-800 dark:text-emerald-300 font-semibold">
-                            {ex.estado}
+                            {ex.estado
+                              ? ex.estado
+                                  .replace(/_/g, ' ')
+                                  .toLowerCase()
+                                  .replace(/^\w/, (c) => c.toUpperCase())
+                              : ''}
                           </span>
                         </div>
                         <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-600 dark:text-slate-400">

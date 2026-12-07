@@ -41,7 +41,7 @@ export function AmbienteCard({
           )}
         </div>
 
-        <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase mb-1">
+        <p className="text-xs font-semibold text-muted-foreground mb-1">
           {ambiente.facultad || "FCyT"}
         </p>
 

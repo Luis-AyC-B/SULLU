@@ -80,7 +80,7 @@ function ResetPasswordForm() {
             onClick={() => router.push('/login?modal=login')}
             className="w-full bg-[#003770] hover:bg-[#002850]"
           >
-            Ir a Iniciar Sesión
+            Ir a iniciar sesión
           </Button>
         </div>
       ) : (
@@ -100,7 +100,7 @@ function ResetPasswordForm() {
           )}
 
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+            <label className="text-xs font-semibold text-muted-foreground">
               Nueva contraseña
             </label>
             <div className="relative">
@@ -125,7 +125,7 @@ function ResetPasswordForm() {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+            <label className="text-xs font-semibold text-muted-foreground">
               Confirmar contraseña
             </label>
             <div className="relative">

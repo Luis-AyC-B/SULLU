@@ -111,7 +111,7 @@ export function StudentProfileModal({
       >
         <DialogTitle className="text-xl font-bold text-foreground flex items-center gap-2">
           <User className="h-5 w-5 text-primary" />
-          Mi Perfil de Estudiante
+          Mi perfil de estudiante
         </DialogTitle>
 
         {isLoading ? (
@@ -298,25 +298,25 @@ export function StudentProfileModal({
                               {esActiva && (
                                 <span className="inline-flex items-center gap-1 rounded bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 text-[11px] font-semibold">
                                   <CheckCircle2 className="h-3 w-3" />
-                                  ACTIVA
+                                  Activa
                                 </span>
                               )}
                               {esPendiente && (
                                 <span className="inline-flex items-center gap-1 rounded bg-amber-100 dark:bg-amber-900/60 text-amber-700 dark:text-amber-300 px-2 py-0.5 text-[11px] font-semibold">
                                   <Clock className="h-3 w-3" />
-                                  PENDIENTE
+                                  Pendiente
                                 </span>
                               )}
                               {esRechazada && (
                                 <span className="inline-flex items-center gap-1 rounded bg-rose-100 dark:bg-rose-900/60 text-rose-700 dark:text-rose-300 px-2 py-0.5 text-[11px] font-semibold">
                                   <AlertCircle className="h-3 w-3" />
-                                  RECHAZADA
+                                  Rechazada
                                 </span>
                               )}
                               {esReemplazada && (
                                 <span className="inline-flex items-center gap-1 rounded bg-muted text-muted-foreground px-2 py-0.5 text-[11px] font-medium">
                                   <History className="h-3 w-3" />
-                                  REEMPLAZADA
+                                  Reemplazada
                                 </span>
                               )}
                             </div>
@@ -342,13 +342,13 @@ export function StudentProfileModal({
                     <Input value={perfil?.cod_sis || ''} disabled className="mt-1 bg-muted/50" />
                   </div>
                   <div>
-                    <label className="text-xs font-medium text-muted-foreground">Cédula de Identidad (CI)</label>
+                    <label className="text-xs font-medium text-muted-foreground">Cédula de identidad (CI)</label>
                     <Input value={perfil?.ci || ''} disabled className="mt-1 bg-muted/50" />
                   </div>
                 </div>
 
                 <div>
-                  <label className="text-xs font-medium text-muted-foreground">Correo Institucional</label>
+                  <label className="text-xs font-medium text-muted-foreground">Correo institucional</label>
                   <Input value={perfil?.correo || ''} disabled className="mt-1 bg-muted/50" />
                 </div>
 

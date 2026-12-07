@@ -38,7 +38,7 @@ export function RolePermissionMatrix({
 
   return (
     <div>
-      <p className="text-label mb-3 text-foreground">PERMISOS</p>
+      <p className="text-label mb-3 text-foreground">Permisos</p>
 
       <div className="grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2">
         {modulosPermisos.map((modulo) => {

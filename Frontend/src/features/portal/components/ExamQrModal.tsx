@@ -359,9 +359,9 @@ export function ExamQrModal({
       ctx.fillStyle = '#FFFFFF';
       ctx.font = 'bold 22px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('UNIVERSIDAD MAYOR DE SAN SIMÓN', w / 2, 54);
+      ctx.fillText('Universidad Mayor de San Simón', w / 2, 54);
       ctx.font = '14px sans-serif';
-      ctx.fillText('EXACONTROL · CREDENCIAL DE ACCESO AL EXAMEN', w / 2, 82);
+      ctx.fillText('ExaControl · Credencial de acceso al examen', w / 2, 82);
 
       // Dibujar QR
       ctx.drawImage(canvas, (w - 260) / 2, 130, 260, 260);
@@ -733,7 +733,7 @@ export function ExamQrModal({
                 {qrVencidoEnVivo && (
                   <div className="absolute inset-0 flex flex-col items-center justify-center rounded-xl bg-slate-900/85 p-3 text-center text-white backdrop-blur-xs">
                     <Clock className="h-8 w-8 text-amber-400 mb-1" />
-                    <p className="text-xs font-bold">QR Vencido</p>
+                    <p className="text-xs font-bold">QR vencido</p>
                     <p className="text-[11px] text-slate-300">
                       El examen finalizó a las {formatearHora(resultadoQr.vigenteHasta)}.
                     </p>

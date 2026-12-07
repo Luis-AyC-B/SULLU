@@ -87,7 +87,7 @@ export function PublicExamQrView({ token }: PublicExamQrViewProps) {
                 ExaControl <span className="text-red-400">UMSS</span>
               </h1>
               <p className="text-[11px] text-slate-300">
-                Verificación de Credencial Digital
+                Verificación de credencial digital
               </p>
             </div>
           </div>
@@ -144,7 +144,7 @@ export function PublicExamQrView({ token }: PublicExamQrViewProps) {
                   <div className="bg-emerald-50 border-b border-emerald-100 p-4 text-center">
                     <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100/80 text-emerald-800 text-xs font-semibold border border-emerald-300">
                       <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                      QR VÁLIDO
+                      QR válido
                     </div>
                     <p className="text-xs text-emerald-700 mt-2 font-medium">
                       {resultado.vigenteHasta
@@ -189,7 +189,7 @@ export function PublicExamQrView({ token }: PublicExamQrViewProps) {
                   {resultado.examen && (
                     <div className="p-5 bg-slate-50/60 space-y-3">
                       <div>
-                        <span className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">
+                        <span className="text-[11px] font-semibold text-slate-400">
                           Evaluación asignada
                         </span>
                         <h4 className="text-sm font-semibold text-slate-900 mt-0.5">

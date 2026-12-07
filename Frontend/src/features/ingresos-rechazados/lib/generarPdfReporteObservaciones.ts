@@ -170,7 +170,7 @@ export async function generarPdfReporteObservaciones({
   doc.setFont("helvetica", "bold");
   doc.setFontSize(16);
   doc.setTextColor(...AZUL);
-  doc.text("Reporte de Observaciones de Ingreso", MARGEN, yTitulo);
+  doc.text("Reporte de observaciones de ingreso", MARGEN, yTitulo);
   doc.setFont("helvetica", "normal");
   doc.setFontSize(10);
   doc.setTextColor(0, 0, 0);

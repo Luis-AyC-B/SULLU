@@ -72,7 +72,7 @@ export function AddEstudianteModal({
                 >
                     {/* Nombre */}
                     <div className="space-y-1.5">
-                        <label className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                        <label className="text-xs font-semibold text-slate-500">
                             Nombre <span className="text-rose-500">*</span>
                         </label>
                         <Input
@@ -88,7 +88,7 @@ export function AddEstudianteModal({
                     </div>
                     {/* Apellidos */}
                     <div className="space-y-1.5">
-                        <label className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                        <label className="text-xs font-semibold text-slate-500">
                             Apellidos <span className="text-rose-500">*</span>
                         </label>
                         <Input
@@ -104,7 +104,7 @@ export function AddEstudianteModal({
                     </div>
                     {/* Código SIS */}
                     <div className="space-y-1.5">
-                        <label className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                        <label className="text-xs font-semibold text-slate-500">
                             Código de estudiante (codSIS) <span className="text-rose-500">*</span>
                         </label>
                         <Input
@@ -120,8 +120,8 @@ export function AddEstudianteModal({
                     </div>
                     {/* CI (Opcional) */}
                     <div className="space-y-1.5">
-                        <label className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                            Cédula de Identidad (CI)
+                        <label className="text-xs font-semibold text-slate-500">
+                            Cédula de identidad (CI)
                         </label>
                         <Input
                             placeholder="Ej. 7891234 (Opcional)"

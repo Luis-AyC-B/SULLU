@@ -101,7 +101,7 @@ export function UploadResultBanner({
                                     <th className="py-2 px-3">Código SIS</th>
                                     <th className="py-2 px-3">Estudiante</th>
                                     <th className="py-2 px-3">CI</th>
-                                    <th className="py-2 px-3">Correo Institucional Generado</th>
+                                    <th className="py-2 px-3">Correo institucional generado</th>
                                     <th className="py-2 px-3">Estado</th>
                                     <th className="py-2 px-3">Observación</th>
                                 </tr>
@@ -125,7 +125,11 @@ export function UploadResultBanner({
                                                             : 'bg-rose-100 text-rose-800'
                                                     }`}
                                                 >
-                                                    {det.estado}
+                                                    {det.estado === 'CREADO'
+                                                        ? 'Creado'
+                                                        : det.estado === 'OMITIDO'
+                                                        ? 'Omitido'
+                                                        : 'Error'}
                                                 </span>
                                             </td>
                                             <td className="py-2 px-3 text-slate-600 text-[11px]">{det.motivo || "—"}</td>
@@ -141,7 +145,7 @@ export function UploadResultBanner({
                                             <td className="py-2 px-3">—</td>
                                             <td className="py-2 px-3">
                                                 <span className="bg-rose-100 text-rose-800 px-2 py-0.5 rounded text-[10px] font-bold">
-                                                    ERROR
+                                                    Error
                                                 </span>
                                             </td>
                                             <td className="py-2 px-3 text-rose-600 font-medium">{rej.motivo}</td>

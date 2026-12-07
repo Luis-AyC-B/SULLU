@@ -118,8 +118,8 @@ export function GestionarExamenesModal({
                 {/* SECCIÓN ASIGNADOS */}
                 <div>
                   <div className="flex items-center justify-between mb-3">
-                    <span className="text-xs font-bold text-slate-800 tracking-wider">
-                      ASIGNADOS
+                    <span className="text-xs font-bold text-slate-800">
+                      Asignados
                     </span>
                     <span className="text-xs text-gray-500 font-medium">
                       {asignados.length} {asignados.length === 1 ? "examen" : "exámenes"}
@@ -184,8 +184,8 @@ export function GestionarExamenesModal({
                 {/* SECCIÓN DISPONIBLES */}
                 <div>
                   <div className="flex items-center justify-between mb-3">
-                    <span className="text-xs font-bold text-slate-800 tracking-wider">
-                      DISPONIBLES
+                    <span className="text-xs font-bold text-slate-800">
+                      Disponibles
                     </span>
                     <span className="text-xs text-gray-500 font-medium">
                       {disponibles.length} {disponibles.length === 1 ? "examen" : "exámenes"}

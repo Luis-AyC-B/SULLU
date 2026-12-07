@@ -377,7 +377,7 @@ function IncidenciasContenido() {
     <PageContainer
       title="Observaciones de ingreso"
       subtitle="Observaciones de ingreso por examen"
-      actionLabel={puedeAbrirModal ? "+ Registrar Observación" : undefined}
+      actionLabel={puedeAbrirModal ? "+ Registrar observación" : undefined}
       onAction={handleAbrirModalObservacion}
       headerExtra={
         puedeDescargarReporte ? (

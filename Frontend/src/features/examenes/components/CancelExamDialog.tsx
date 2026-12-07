@@ -49,7 +49,7 @@ export function CancelExamDialog({
           <div className="flex items-center gap-2 text-red-600">
             <AlertTriangle className="h-5 w-5" />
             <h3 className="text-base font-bold text-gray-900">
-              {isHardDelete ? "Cancelar Examen" : "Desactivar Examen"}
+              {isHardDelete ? "Cancelar examen" : "Desactivar examen"}
             </h3>
           </div>
           <button

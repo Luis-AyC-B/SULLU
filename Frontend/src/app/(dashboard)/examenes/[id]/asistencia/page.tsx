@@ -37,7 +37,7 @@ export default function AsistenciaExamenPage() {
         <div className="rounded-full bg-red-100 p-4 text-red-600 mb-4">
           <ShieldAlert className="h-8 w-8" />
         </div>
-        <h2 className="text-xl font-bold text-gray-900">Acceso No Autorizado</h2>
+        <h2 className="text-xl font-bold text-gray-900">Acceso no autorizado</h2>
         <p className="mt-2 text-sm text-gray-500 max-w-md">
           Solo el docente responsable de este examen o un administrador tienen autorización para consultar este dashboard de asistencia.
         </p>
@@ -46,7 +46,7 @@ export default function AsistenciaExamenPage() {
           className="mt-6 inline-flex items-center gap-2 rounded-lg bg-[#1E3A8A] px-4 py-2 text-sm font-medium text-white hover:bg-blue-900 transition-colors"
         >
           <ChevronLeft className="h-4 w-4" />
-          Volver a Exámenes
+          Volver a exámenes
         </Link>
       </div>
     );
@@ -65,7 +65,7 @@ export default function AsistenciaExamenPage() {
           className="mt-6 inline-flex items-center gap-2 rounded-lg bg-[#1E3A8A] px-4 py-2 text-sm font-medium text-white hover:bg-blue-900 transition-colors"
         >
           <ChevronLeft className="h-4 w-4" />
-          Volver a Exámenes
+          Volver a exámenes
         </Link>
       </div>
     );
@@ -99,7 +99,7 @@ export default function AsistenciaExamenPage() {
 
         {/* Título y Botón Refrescar (Desktop) */}
         <div className="flex items-center justify-between">
-          <h1 className="text-2xl md:text-3xl font-extrabold text-[#111827] tracking-tight">
+          <h1 className="text-headline text-primary">
             Asistencia del examen
           </h1>
 

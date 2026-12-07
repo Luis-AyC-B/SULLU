@@ -115,7 +115,7 @@ export function FechaSelector({
 
   return (
     <div className="space-y-3">
-      <label className="text-xs font-semibold text-foreground/80 uppercase tracking-wider block">
+      <label className="text-xs font-semibold text-foreground/80 block">
         Fecha de consulta
       </label>
 
