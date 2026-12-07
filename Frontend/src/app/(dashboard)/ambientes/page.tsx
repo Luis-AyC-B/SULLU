@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from 'sonner';
 import { mensajeApi } from '@/features/ambientes/lib/integracion';
 import { PageContainer } from "@/shared/components/layout/PageContainer";
@@ -113,9 +113,13 @@ export default function AmbientesPage() {
     setIsConfirmarReservaOpen(true);
   };
 
+  const confirmandoReservaRef = useRef(false);
+
   const handleConfirmarReserva = async () => {
+    if (confirmandoReservaRef.current || isConfirmandoReserva) return;
     if (!ambienteSeleccionado || !periodoSeleccionado) return;
 
+    confirmandoReservaRef.current = true;
     try {
       setIsConfirmandoReserva(true);
       await reservasApi.crearReserva({
@@ -136,6 +140,7 @@ export default function AmbientesPage() {
       toast.error(mensajeApi(err, 'No se pudo crear la reserva.'));
       setDisponibilidadVersion(n => n + 1);
     } finally {
+      confirmandoReservaRef.current = false;
       setIsConfirmandoReserva(false);
     }
   };

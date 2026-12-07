@@ -4,7 +4,7 @@ import {
   ConflictException,
   NotFoundException,
 } from '@nestjs/common';
-import { EstadoExamen, EstadoSolicitud } from '@prisma/client';
+import { EstadoExamen, EstadoSolicitud, Prisma } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { estadoCasoExamen } from '../../ingresos/casos-excepcionales.service';
 
@@ -108,8 +108,19 @@ export class ExamenControladorService {
       : null;
     const horarioNuevoId = examen.reservaAmbiente?.horarioFijoId;
 
+    const asignacionMismoExamen = asignacionesExistentes.find(
+      (a) => a.examenId === examenId,
+    );
+    if (asignacionMismoExamen && !asignacionMismoExamen.deletedAt) {
+      throw new ConflictException(
+        'Este colaborador ya está asignado a este examen.',
+      );
+    }
+
     for (const asig of asignacionesExistentes) {
       if (asig.examenId === examenId) continue;
+      if (asig.deletedAt) continue;
+      if (asig.examen?.estado === EstadoExamen.CANCELADO) continue;
 
       const asigFecha = asig.examen?.reservaAmbiente?.fecha
         ? new Date(asig.examen.reservaAmbiente.fecha)
@@ -148,17 +159,42 @@ export class ExamenControladorService {
       }
     }
 
-    // 5. Insertar la asignación en ExamenControlador
-    const nuevo = await this.prisma.examenControlador.create({
-      data: {
-        examenId,
-        colaboradorId: colId,
-        asignadoPor: docenteId ?? examen.usuarioId,
-        rolAsignacion: 'Control principal',
-      },
-    });
+    // 5. Insertar o reactivar la asignación en ExamenControlador
+    try {
+      if (asignacionMismoExamen && asignacionMismoExamen.deletedAt) {
+        const restaurado = await this.prisma.examenControlador.update({
+          where: { id: asignacionMismoExamen.id },
+          data: {
+            deletedAt: null,
+            asignadoPor: docenteId ?? examen.usuarioId,
+            fechaAsignacion: new Date(),
+            rolAsignacion: 'Control principal',
+          },
+        });
+        return { asignado: true, id: restaurado.id };
+      }
 
-    return { asignado: true, id: nuevo.id };
+      const nuevo = await this.prisma.examenControlador.create({
+        data: {
+          examenId,
+          colaboradorId: colId,
+          asignadoPor: docenteId ?? examen.usuarioId,
+          rolAsignacion: 'Control principal',
+        },
+      });
+
+      return { asignado: true, id: nuevo.id };
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2002'
+      ) {
+        throw new ConflictException(
+          'Este colaborador ya está asignado a este examen.',
+        );
+      }
+      throw error;
+    }
   }
 
   /**
@@ -298,7 +334,8 @@ export class ExamenControladorService {
 
     for (const ex of examenesDocente) {
       const estaAsignado = ex.controladores.some(
-        (c: { colaboradorId: number }) => c.colaboradorId === colId,
+        (c: { colaboradorId: number; deletedAt?: Date | null }) =>
+          c.colaboradorId === colId && !c.deletedAt,
       );
 
       const fechaBase = ex.reservaAmbiente?.fecha
@@ -348,6 +385,8 @@ export class ExamenControladorService {
         let motivoChoque: string | undefined;
 
         for (const asig of asignacionesTotales) {
+          if (asig.deletedAt) continue;
+          if (asig.examen?.estado === EstadoExamen.CANCELADO) continue;
           const asigFecha = asig.examen?.reservaAmbiente?.fecha
             ? new Date(asig.examen.reservaAmbiente.fecha)
                 .toISOString()

@@ -90,6 +90,7 @@ const rolesDisponibles = roles.filter(
   async function handleFormSubmit(
     values: CreateUserFormValues | EditUserFormValues
   ) {
+    if (isSubmitting) return;
     if (formMode === "create") {
       await createUsuario(values as CreateUsuarioInput);
     } else {
@@ -99,6 +100,7 @@ const rolesDisponibles = roles.filter(
   }
 
   async function handleConfirmDisable(usuario: UsuarioResumen) {
+    if (isSubmitting) return;
     try {
       await disableUsuario(usuario.id);
       setDisableTarget(null);
@@ -108,6 +110,7 @@ const rolesDisponibles = roles.filter(
   }
 
   async function handleEnable(usuario: UsuarioResumen) {
+    if (isSubmitting) return;
     try {
       await enableUsuario(usuario.id);
     } catch {

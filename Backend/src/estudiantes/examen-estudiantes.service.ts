@@ -139,7 +139,15 @@ export class ExamenEstudiantesService {
       );
 
     if (resultado.rechazados.length > 0) {
-      throw new BadRequestException(resultado.rechazados[0].motivo);
+      const motivo = resultado.rechazados[0].motivo;
+      if (
+        motivo.toLowerCase().includes('duplicad') ||
+        motivo.toLowerCase().includes('asociado') ||
+        motivo.toLowerCase().includes('ya está registrado')
+      ) {
+        throw new ConflictException(motivo);
+      }
+      throw new BadRequestException(motivo);
     }
 
     const info = resultado.resultadosPorSis.get(codSisLimpio);

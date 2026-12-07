@@ -63,44 +63,56 @@ export class ReservasService {
   }
   async create(dto: CreateReservaDto, usuarioId: number) {
     await this.ambientes.findOne(dto.ambienteId, usuarioId);
-    return this.prisma.$transaction(
-      async (tx) => {
-        await tx.$queryRaw`SELECT id FROM ambientes WHERE id = ${dto.ambienteId} FOR UPDATE`;
-        const disponibilidad = await this.ambientes.disponibilidad(
-          dto.ambienteId,
-          dto.fecha,
-          usuarioId,
-          tx,
-        );
-        const periodo = disponibilidad.periodos.find(
-          (p) => p.horarioFijoId === dto.horarioFijoId,
-        );
-        if (!periodo)
-          throw new NotFoundException(
-            'Periodo institucional no aplicable a la fecha.',
+    try {
+      return await this.prisma.$transaction(
+        async (tx) => {
+          await tx.$queryRaw`SELECT id FROM ambientes WHERE id = ${dto.ambienteId} FOR UPDATE`;
+          const disponibilidad = await this.ambientes.disponibilidad(
+            dto.ambienteId,
+            dto.fecha,
+            usuarioId,
+            tx,
           );
-        if (periodo.disponibilidad !== 'LIBRE')
-          throw new ConflictException(
-            'El periodo ya está reservado. Actualiza la disponibilidad.',
+          const periodo = disponibilidad.periodos.find(
+            (p) => p.horarioFijoId === dto.horarioFijoId,
           );
-        const reserva = await tx.reservaAmbiente.create({
-          data: {
-            ambienteId: dto.ambienteId,
-            docenteId: usuarioId,
-            horarioFijoId: dto.horarioFijoId,
-            fecha: new Date(`${dto.fecha}T00:00:00Z`),
-            estado: EstadoReserva.RESERVADO,
-          },
-          include: includeReserva,
-        });
-        return response(reserva);
-      },
-      {
-        isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted,
-        maxWait: 10000,
-        timeout: 15000,
-      },
-    );
+          if (!periodo)
+            throw new NotFoundException(
+              'Periodo institucional no aplicable a la fecha.',
+            );
+          if (periodo.disponibilidad !== 'LIBRE')
+            throw new ConflictException(
+              'El periodo ya está reservado. Actualiza la disponibilidad.',
+            );
+          const reserva = await tx.reservaAmbiente.create({
+            data: {
+              ambienteId: dto.ambienteId,
+              docenteId: usuarioId,
+              horarioFijoId: dto.horarioFijoId,
+              fecha: new Date(`${dto.fecha}T00:00:00Z`),
+              estado: EstadoReserva.RESERVADO,
+            },
+            include: includeReserva,
+          });
+          return response(reserva);
+        },
+        {
+          isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted,
+          maxWait: 10000,
+          timeout: 15000,
+        },
+      );
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2002'
+      ) {
+        throw new ConflictException(
+          'El periodo ya está reservado. Actualiza la disponibilidad.',
+        );
+      }
+      throw error;
+    }
   }
   async misReservas(usuarioId: number) {
     await this.usuarioActivo(usuarioId);

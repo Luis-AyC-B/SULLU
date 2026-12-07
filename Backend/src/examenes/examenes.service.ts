@@ -366,30 +366,43 @@ export class ExamenesService {
           ? legacyNormas
           : null;
 
-    const nuevoExamen = await this.prisma.$transaction(async (tx) => {
-      await tx.$queryRaw`SELECT id FROM ambientes WHERE id = ${reserva.ambienteId} FOR UPDATE`;
-      await this.validarReservaVigente(tx, reserva.id, usuarioId);
-      const examen = await tx.examen.create({
-        data: {
-          reservaAmbienteId: reserva.id,
-          usuarioId: usuarioId,
-          tipoExamen: dto.tipoExamen,
-          normasEx,
-          estadoExamId: 1,
-          estado: EstadoExamen.PROGRAMADO,
-        },
-      });
+    let nuevoExamen: { id: number };
+    try {
+      nuevoExamen = await this.prisma.$transaction(async (tx) => {
+        await tx.$queryRaw`SELECT id FROM ambientes WHERE id = ${reserva.ambienteId} FOR UPDATE`;
+        await this.validarReservaVigente(tx, reserva.id, usuarioId);
+        const examen = await tx.examen.create({
+          data: {
+            reservaAmbienteId: reserva.id,
+            usuarioId: usuarioId,
+            tipoExamen: dto.tipoExamen,
+            normasEx,
+            estadoExamId: 1,
+            estado: EstadoExamen.PROGRAMADO,
+          },
+        });
 
-      await tx.examen_Carrera_Materia.create({
-        data: {
-          examenId: examen.id,
-          carreraId: carreraMateria.carreraId,
-          materiaId: materiaIdNum,
-        },
-      });
+        await tx.examen_Carrera_Materia.create({
+          data: {
+            examenId: examen.id,
+            carreraId: carreraMateria.carreraId,
+            materiaId: materiaIdNum,
+          },
+        });
 
-      return examen;
-    });
+        return examen;
+      });
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2002'
+      ) {
+        throw new ConflictException(
+          'La reserva ya tiene un examen activo asociado.',
+        );
+      }
+      throw error;
+    }
 
     const examenGuardado = await this.prisma.examen.findUnique({
       where: { id: nuevoExamen.id },
@@ -588,58 +601,71 @@ export class ExamenesService {
     const dtoLegacy = dto as UpdateExamenDto & { normas?: string | null };
     const normasNuevas = dto.normasEx ?? dtoLegacy.normas;
 
-    const examenActualizado = await this.prisma.$transaction(async (tx) => {
-      const reservas = await tx.reservaAmbiente.findMany({
-        where: {
-          id: {
-            in: [
-              examenActual.reservaAmbienteId,
-              ...(nuevaReservaId ? [nuevaReservaId] : []),
-            ],
+    let examenActualizado: ExamenCompleto;
+    try {
+      examenActualizado = await this.prisma.$transaction(async (tx) => {
+        const reservas = await tx.reservaAmbiente.findMany({
+          where: {
+            id: {
+              in: [
+                examenActual.reservaAmbienteId,
+                ...(nuevaReservaId ? [nuevaReservaId] : []),
+              ],
+            },
           },
-        },
+        });
+        for (const ambienteId of [
+          ...new Set(reservas.map((r) => r.ambienteId)),
+        ].sort((a, b) => a - b)) {
+          await tx.$queryRaw`SELECT id FROM ambientes WHERE id = ${ambienteId} FOR UPDATE`;
+        }
+        const actual = await tx.examen.findUnique({ where: { id } });
+        if (
+          !actual ||
+          actual.usuarioId !== usuarioId ||
+          actual.reservaAmbienteId !== examenActual.reservaAmbienteId
+        )
+          throw new ConflictException(
+            'El examen cambió. Actualiza la información.',
+          );
+        if (nuevaReservaId)
+          await this.validarReservaVigente(tx, nuevaReservaId, usuarioId, id);
+        if (
+          materiaIdNum &&
+          materiaIdNum !== examenActual.carrerasMaterias[0]?.materiaId
+        ) {
+          const cm = await tx.carrera_Materia.findFirst({
+            where: { materiaId: materiaIdNum },
+          });
+          if (!cm) throw new BadRequestException('Materia sin carrera válida.');
+          await tx.examen_Carrera_Materia.updateMany({
+            where: { examenId: id },
+            data: { materiaId: materiaIdNum, carreraId: cm.carreraId },
+          });
+        }
+        return tx.examen.update({
+          where: { id },
+          data: {
+            tipoExamen: dto.tipoExamen,
+            // undefined = no tocar (antes un PATCH sin normas las borraba)
+            normasEx: normasNuevas,
+            reservaAmbienteId: nuevaReservaId,
+            fueEditado: true,
+          },
+          include: EXAMEN_INCLUDE,
+        });
       });
-      for (const ambienteId of [
-        ...new Set(reservas.map((r) => r.ambienteId)),
-      ].sort((a, b) => a - b)) {
-        await tx.$queryRaw`SELECT id FROM ambientes WHERE id = ${ambienteId} FOR UPDATE`;
-      }
-      const actual = await tx.examen.findUnique({ where: { id } });
+    } catch (error) {
       if (
-        !actual ||
-        actual.usuarioId !== usuarioId ||
-        actual.reservaAmbienteId !== examenActual.reservaAmbienteId
-      )
-        throw new ConflictException(
-          'El examen cambió. Actualiza la información.',
-        );
-      if (nuevaReservaId)
-        await this.validarReservaVigente(tx, nuevaReservaId, usuarioId, id);
-      if (
-        materiaIdNum &&
-        materiaIdNum !== examenActual.carrerasMaterias[0]?.materiaId
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2002'
       ) {
-        const cm = await tx.carrera_Materia.findFirst({
-          where: { materiaId: materiaIdNum },
-        });
-        if (!cm) throw new BadRequestException('Materia sin carrera válida.');
-        await tx.examen_Carrera_Materia.updateMany({
-          where: { examenId: id },
-          data: { materiaId: materiaIdNum, carreraId: cm.carreraId },
-        });
+        throw new ConflictException(
+          'La reserva ya tiene un examen activo asociado.',
+        );
       }
-      return tx.examen.update({
-        where: { id },
-        data: {
-          tipoExamen: dto.tipoExamen,
-          // undefined = no tocar (antes un PATCH sin normas las borraba)
-          normasEx: normasNuevas,
-          reservaAmbienteId: nuevaReservaId,
-          fueEditado: true,
-        },
-        include: EXAMEN_INCLUDE,
-      });
-    });
+      throw error;
+    }
 
     return this.formatExamenResponse(examenActualizado);
   }
@@ -789,7 +815,11 @@ export class ExamenesService {
       throw new ConflictException(
         'La reserva no está vigente o el ambiente no está habilitado.',
       );
-    if (reserva.examenes.some((e) => e.id !== examenId))
+    if (
+      reserva.examenes.some(
+        (e) => e.id !== examenId && e.estado !== EstadoExamen.CANCELADO,
+      )
+    )
       throw new ConflictException('La reserva ya tiene un examen asociado.');
   }
   /**

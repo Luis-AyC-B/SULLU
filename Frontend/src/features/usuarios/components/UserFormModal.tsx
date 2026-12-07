@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useForm, Controller, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Plus, Trash2 } from "lucide-react";
@@ -54,7 +54,7 @@ interface UserFormModalProps {
   usuario?: Usuario;
   /** Catálogo de roles disponibles para el selector (viene de useRoles) */
   rolesDisponibles: RolBasico[];
-  onSubmit: (values: UserFormValues) => void;
+  onSubmit: (values: UserFormValues) => void | Promise<void>;
   isSubmitting?: boolean;
 }
 
@@ -70,6 +70,8 @@ export function UserFormModal({
   const isEdit = mode === "edit";
 
   const [catalogos, setCatalogos] = useState<CatalogoAcademico | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const submittingRef = useRef(false);
 
   useEffect(() => {
     userService.getCatalogosAcademicos().then(setCatalogos).catch(console.error);
@@ -82,7 +84,7 @@ export function UserFormModal({
     reset,
     watch,
     setValue,
-    formState: { errors },
+    formState: { errors, isSubmitting: formSubmitting },
   } = useForm<UserFormValues>({
     resolver: zodResolver(isEdit ? editUserSchema : createUserSchema),
     defaultValues: isEdit
@@ -112,6 +114,8 @@ export function UserFormModal({
   // Resetea el form cada vez que se abre el modal o cambia el usuario a editar
   useEffect(() => {
     if (!open) return;
+    setSubmitError(null);
+    submittingRef.current = false;
     reset(
       isEdit
         ? {
@@ -133,8 +137,28 @@ export function UserFormModal({
     );
   }, [open, isEdit, usuario, reset]);
 
+  const enviando = Boolean(isSubmitting || formSubmitting);
+
+  const handleFormSubmit = async (values: UserFormValues) => {
+    if (submittingRef.current || enviando) return;
+    submittingRef.current = true;
+    setSubmitError(null);
+    try {
+      await onSubmit(values);
+    } catch (error) {
+      const anyErr = error as { response?: { data?: { message?: string | string[] } } };
+      const rawMsg = anyErr?.response?.data?.message;
+      const msg = Array.isArray(rawMsg)
+        ? rawMsg.join(", ")
+        : rawMsg || (error instanceof Error ? error.message : "No se pudo guardar el usuario.");
+      setSubmitError(msg);
+    } finally {
+      submittingRef.current = false;
+    }
+  };
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={(next) => { if (!enviando) onOpenChange(next); }}>
       <DialogContent className="flex max-h-[90vh] w-[calc(100vw-2rem)] flex-col sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle className="text-headline text-2xl">
@@ -144,10 +168,15 @@ export function UserFormModal({
 
         <form
           id="user-form"
-          onSubmit={handleSubmit(onSubmit)}
+          onSubmit={handleSubmit(handleFormSubmit)}
           className="custom-scrollbar flex-1 space-y-4 overflow-y-auto border-t border-border pt-4 pr-2"
           style={{ scrollbarWidth: "thin" }}
         >
+          {submitError && (
+            <div className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+              {submitError}
+            </div>
+          )}
           {/* Nombre */}
           <div className="space-y-1.5">
             <label className="text-label uppercase text-muted-foreground">
@@ -467,12 +496,18 @@ export function UserFormModal({
             type="button"
             variant="ghost"
             onClick={() => onOpenChange(false)}
-            disabled={isSubmitting}
+            disabled={enviando}
           >
             Cancelar
           </Button>
-          <Button type="submit" form="user-form" disabled={isSubmitting}>
-            {isEdit ? "Guardar cambios" : "Crear usuario"}
+          <Button type="submit" form="user-form" disabled={enviando}>
+            {enviando
+              ? isEdit
+                ? "Guardando..."
+                : "Creando..."
+              : isEdit
+                ? "Guardar cambios"
+                : "Crear usuario"}
           </Button>
         </DialogFooter>
       </DialogContent>

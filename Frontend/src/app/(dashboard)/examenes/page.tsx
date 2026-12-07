@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { BookOpen, AlertTriangle, X } from "lucide-react";
+import { toast } from "sonner";
 import { PageContainer } from "@/shared/components/layout/PageContainer";
 import { useExams } from "@/features/examenes/hooks/useExams";
 import { ExamCard } from "@/features/examenes/components/ExamCard";
@@ -11,6 +12,7 @@ import { CancelExamDialog } from "@/features/examenes/components/CancelExamDialo
 import { Exam } from "@/features/examenes/types/exam.types";
 import { ExamFormValues } from "@/features/examenes/schemas/exam.schema";
 import { useHasPermission } from "@/shared/hooks/useHasPermission";
+import { mensajeApi } from "@/features/ambientes/lib/integracion";
 
 export default function ExamenesPage() {
   const {
@@ -32,6 +34,8 @@ export default function ExamenesPage() {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isConfirmEditOpen, setIsConfirmEditOpen] = useState(false);
   const [pendingEditValues, setPendingEditValues] = useState<ExamFormValues | null>(null);
+  const [isConfirmingEdit, setIsConfirmingEdit] = useState(false);
+  const confirmEditRef = useRef(false);
 
   const [examToCancel, setExamToCancel] = useState<Exam | null>(null);
 
@@ -46,9 +50,11 @@ export default function ExamenesPage() {
   const handleCreateExam = async (values: ExamFormValues) => {
     try {
       await createExam(values);
+      toast.success("Examen creado correctamente.");
       setIsCreateModalOpen(false);
     } catch (err) {
-      console.error("Error al crear examen:", err);
+      toast.error(mensajeApi(err, "No se pudo crear el examen."));
+      throw err;
     }
   };
 
@@ -81,17 +87,24 @@ export default function ExamenesPage() {
 
   // 5. Al presionar "Confirmar" en la ventana de confirmación: guardamos en el Backend
   const handleConfirmEdit = async () => {
+    if (confirmEditRef.current || isConfirmingEdit) return;
     if (!examToEdit || !pendingEditValues) {
       console.warn("Faltan datos para editar:", { examToEdit, pendingEditValues });
       return;
     }
+    confirmEditRef.current = true;
+    setIsConfirmingEdit(true);
     try {
       await updateExam(examToEdit.id, pendingEditValues);
+      toast.success("Examen actualizado correctamente.");
       setIsConfirmEditOpen(false);
       setPendingEditValues(null);
       setExamToEdit(null);
     } catch (err) {
-      console.error("Error al actualizar examen:", err);
+      toast.error(mensajeApi(err, "No se pudo actualizar el examen."));
+    } finally {
+      confirmEditRef.current = false;
+      setIsConfirmingEdit(false);
     }
   };
 
@@ -101,7 +114,8 @@ export default function ExamenesPage() {
       await cancelExam(examId, hardDelete);
       setExamToCancel(null);
     } catch (err) {
-      console.error("Error al cancelar/desactivar examen:", err);
+      toast.error(mensajeApi(err, "No se pudo cancelar el examen."));
+      throw err;
     }
   };
 
@@ -207,21 +221,23 @@ export default function ExamenesPage() {
             <div className="flex items-center justify-end gap-3 border-t border-gray-100 px-6 py-4">
               <button
                 type="button"
+                disabled={isConfirmingEdit}
                 onClick={() => {
                   // Volver al formulario de edición
                   setIsConfirmEditOpen(false);
                   setIsEditModalOpen(true);
                 }}
-                className="rounded-lg border border-gray-300 px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer"
+                className="rounded-lg border border-gray-300 px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer disabled:opacity-50"
               >
                 Volver
               </button>
               <button
                 type="button"
+                disabled={isConfirmingEdit}
                 onClick={handleConfirmEdit}
-                className="rounded-lg bg-[#003770] hover:bg-[#002a57] px-5 py-2 text-xs font-medium text-white shadow-xs cursor-pointer"
+                className="rounded-lg bg-[#003770] hover:bg-[#002a57] px-5 py-2 text-xs font-medium text-white shadow-xs cursor-pointer disabled:opacity-50"
               >
-                Confirmar
+                {isConfirmingEdit ? "Guardando..." : "Confirmar"}
               </button>
             </div>
           </div>

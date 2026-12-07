@@ -32,6 +32,7 @@ export function SolicitarColaboradorModal({
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const dropdownRef = useRef<HTMLDivElement | null>(null);
+  const submittingRef = useRef(false);
 
   // Cerrar dropdown al hacer click afuera
   useEffect(() => {
@@ -119,6 +120,7 @@ export function SolicitarColaboradorModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submittingRef.current || isSubmitting) return;
     setErrorMsg(null);
 
     // Criterio: Sin seleccionar un código de la lista no se puede enviar la solicitud
@@ -133,6 +135,7 @@ export function SolicitarColaboradorModal({
     }
 
     try {
+      submittingRef.current = true;
       setIsSubmitting(true);
       const res = await onSubmit({
         codSis: estudianteSeleccionado.codSis,
@@ -150,6 +153,7 @@ export function SolicitarColaboradorModal({
     } catch (err: unknown) {
       setErrorMsg(err instanceof Error ? err.message : "Error inesperado");
     } finally {
+      submittingRef.current = false;
       setIsSubmitting(false);
     }
   };
