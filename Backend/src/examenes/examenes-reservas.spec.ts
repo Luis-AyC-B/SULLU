@@ -35,6 +35,7 @@ describe('HU15 integración Exámenes y reservas (Prisma sustituido)', () => {
         .mockResolvedValue({ carreraId: 1 }),
     },
     examen: {
+      findFirst: jest.fn<Promise<unknown>, unknown[]>().mockResolvedValue(null),
       create: jest
         .fn<Promise<unknown>, unknown[]>()
         .mockResolvedValue({ id: 8 }),

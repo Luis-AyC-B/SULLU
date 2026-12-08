@@ -291,6 +291,7 @@ model Examen {
   incidencias       IncidenciaIngreso[]     // HU12
     codigosQr         CodigoQr[]              // HU6: QR por examen
 
+  @@unique([reservaAmbienteId])
   @@map("examenes")
 }
 
@@ -328,7 +329,7 @@ model Estudiante {
   cod_sis  String  @unique // Sprint 2: garantizado Ãºnico â€” evita duplicados en cargas masivas
   nombre   String
   apellido String?
-  ci       String?
+  ci       String?  @unique
   cargaId  Int?    @map("carga_id")
   usuarioId Int?   @unique @map("usuario_id") // Sprint 2: FK 1:1 con Usuario â€” permite login por SIS+CI
   perfilCompleto Boolean @default(false) @map("perfil_completo")

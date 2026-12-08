@@ -1,6 +1,7 @@
 import { subirFotoEstudiante } from './supabase-storage';
 import {
   BadRequestException,
+  ConflictException,
   Inject,
   Injectable,
   NotFoundException,
@@ -16,6 +17,7 @@ import { ActualizarPerfilDto } from './dto/actualizar-perfil.dto';
 import { CambiarPasswordEstudianteDto } from './dto/cambiar-password-estudiante.dto';
 import {
   VALIDADOR_FOTO_TOKEN,
+  type ResultadoValidacionFoto,
   type ValidadorFoto,
 } from './validador-foto/validador-foto.interface';
 import { ParticionControladorService } from '../ingresos/particion-controlador.service';
@@ -165,6 +167,19 @@ export class EstudianteMeService {
       dto.telefono !== undefined && dto.telefono.trim().length > 0
         ? dto.telefono.trim()
         : estudiante.telefono;
+
+    if (nuevoCi && nuevoCi !== estudiante.ci) {
+      const ciDuplicada = await this.prisma.estudiante.findFirst({
+        where: {
+          ci: nuevoCi,
+          id: { not: estudiante.id },
+        },
+      });
+      if (ciDuplicada)
+        throw new ConflictException(
+          'Ya existe un estudiante con este carnet de identidad.',
+        );
+    }
 
     const actualizado = await this.prisma.$transaction(async (tx) => {
       if (nuevoTelefono) {
@@ -358,10 +373,13 @@ export class EstudianteMeService {
       );
     }
 
-    let validacion;
+    let validacion: ResultadoValidacionFoto;
     try {
       validacion = await this.validadorFoto.validar(fileBuffer);
-      if (!validacion.aprobado) throw new BadRequestException(validacion.motivo || 'La fotografia no contiene un rostro valido');
+      if (!validacion.aprobado)
+        throw new BadRequestException(
+          validacion.motivo || 'La fotografia no contiene un rostro valido',
+        );
     } catch (error) {
       borrarTemporal(file.path);
       throw error;

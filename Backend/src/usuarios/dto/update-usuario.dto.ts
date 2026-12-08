@@ -1,5 +1,5 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsOptional, IsString } from 'class-validator';
+import { IsEmail, IsOptional, IsString } from 'class-validator';
 
 export class UpdateUsuarioDto {
   @ApiPropertyOptional({ example: 'Juan Carlos' })
@@ -16,6 +16,11 @@ export class UpdateUsuarioDto {
   @IsString()
   @IsOptional()
   telefono?: string;
+
+  @ApiPropertyOptional({ example: 'juan.perez@exacontrol.com' })
+  @IsEmail()
+  @IsOptional()
+  correo?: string;
 
   @ApiPropertyOptional({
     example: [1, 2],
