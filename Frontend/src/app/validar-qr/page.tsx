@@ -53,6 +53,11 @@ export function ContenidoValidarQr({ tokenOverride }: { tokenOverride?: string }
   const [ingresoRegistrado, setIngresoRegistrado] = useState(false);
 
   const getBackendUrl = () => {
+    const envUrl =
+      process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_BACKEND_URL;
+    if (envUrl && !envUrl.includes('localhost') && !envUrl.includes('127.0.0.1')) {
+      return envUrl;
+    }
     if (
       typeof window !== 'undefined' &&
       window.location.hostname &&
@@ -61,11 +66,7 @@ export function ContenidoValidarQr({ tokenOverride }: { tokenOverride?: string }
     ) {
       return `http://${window.location.hostname}:3001`;
     }
-    return (
-      process.env.NEXT_PUBLIC_API_URL ||
-      process.env.NEXT_PUBLIC_BACKEND_URL ||
-      'http://localhost:3001'
-    );
+    return envUrl || 'http://localhost:3001';
   };
 
   const [backendUrl, setBackendUrl] = useState('http://localhost:3001');

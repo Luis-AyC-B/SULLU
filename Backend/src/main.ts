@@ -1,8 +1,10 @@
+import './load-env';
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { Logger } from 'nestjs-pino';
 import * as express from 'express';
+import { mkdirSync } from 'fs';
 import { join } from 'path';
 import { AppModule } from './app.module';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
@@ -10,6 +12,7 @@ import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 import { ExcludePasswordInterceptor } from './common/interceptors/exclude-password.interceptor';
 
 async function bootstrap() {
+  mkdirSync(join(process.cwd(), 'uploads', 'estudiantes'), { recursive: true });
   const app = await NestFactory.create(AppModule, { bufferLogs: true });
   app.useLogger(app.get(Logger));
   app.use(
@@ -40,6 +43,8 @@ async function bootstrap() {
   SwaggerModule.setup('api/docs', app, documentFactory);
   // Habilitar peticiones cruzadas desde el frontend
   const allowedOrigins = [
+    'https://sullu.tis.cs.umss.edu.bo',
+    'http://sullu.tis.cs.umss.edu.bo',
     'https://exa-control.vercel.app',
     'http://localhost:3000',
     'http://localhost:4000',

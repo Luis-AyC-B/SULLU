@@ -43,9 +43,9 @@ respaldar() (
   }
   trap limpiar EXIT
   trap 'exit 1' INT TERM
-  if pg_dump --format=custom --no-owner --file="$temporal" &&
+  if pg_dump --format=custom --no-owner --no-acl --schema=public --file="$temporal" &&
     pg_restore --list "$temporal" >/dev/null &&
-    createdb "$prueba" &&
+    createdb "$prueba" && psql -X -v ON_ERROR_STOP=1 --dbname="$prueba" -qc "DROP SCHEMA public CASCADE" &&
     pg_restore --single-transaction --exit-on-error --no-owner --dbname="$prueba" "$temporal" &&
     psql -X -v ON_ERROR_STOP=1 --dbname="$prueba" -Atc 'SELECT count(*) FROM bitacora_auditoria; SELECT count(*) FROM usuarios; SELECT count(*) FROM archivo_registros_hu21;' >"$BACKUP_DIR/$archivo.verify" &&
     tamano=$(wc -c <"$temporal") &&
@@ -90,7 +90,7 @@ SQL
     [ -f "$BACKUP_DIR/$archivo" ]; then
     error=ERROR_RESTAURACION
     if createdb --template=template0 "$base"; then
-      if psql -X -v ON_ERROR_STOP=1 --dbname="$base" -qc "REVOKE CONNECT ON DATABASE \"$base\" FROM PUBLIC" &&
+      if psql -X -v ON_ERROR_STOP=1 --dbname="$base" -qc "REVOKE CONNECT ON DATABASE \"$base\" FROM PUBLIC" && psql -X -v ON_ERROR_STOP=1 --dbname="$base" -qc "DROP SCHEMA public CASCADE" &&
         pg_restore --single-transaction --exit-on-error --no-owner --no-acl --dbname="$base" "$BACKUP_DIR/$archivo" &&
         psql -X -v ON_ERROR_STOP=1 -qc "UPDATE public.restauraciones_respaldo SET estado='COMPLETADA', base_restaurada='$base' WHERE id=$id";
       then

@@ -12,7 +12,7 @@ services:
       - exacontrol_pgdata:/var/lib/postgresql/data
 
   backups:
-    image: postgres:15.10
+    image: postgres:17
     profiles: [backups]
     restart: unless-stopped
     depends_on:

@@ -1,4 +1,4 @@
-import { readFile } from 'fs/promises';
+import { mkdir, readFile, writeFile } from 'fs/promises';
 import { resolve, sep } from 'path';
 
 export async function subirFotoEstudiante(
@@ -6,8 +6,16 @@ export async function subirFotoEstudiante(
   nombre: string,
   contentType: string,
 ): Promise<string> {
-  const base = (process.env.SUPABASE_URL as string).replace(/\/+$/, '');
-  const key = process.env.SUPABASE_SERVICE_KEY as string;
+  const base = process.env.SUPABASE_URL?.replace(/\/+$/, '');
+  const key = process.env.SUPABASE_SERVICE_KEY;
+  if (!base || !key) {
+    const directorio = resolve('uploads/estudiantes');
+    await mkdir(directorio, { recursive: true });
+    const destino = resolve(directorio, nombre);
+    if (!destino.startsWith(directorio + sep)) throw new Error('Ruta inválida');
+    await writeFile(destino, buffer);
+    return `/uploads/estudiantes/${nombre}`;
+  }
   const bucket = process.env.SUPABASE_BUCKET || 'FotosEstudiantes';
   const ruta = `estudiantes/${nombre}`;
   const r = await fetch(`${base}/storage/v1/object/${bucket}/${ruta}`, {

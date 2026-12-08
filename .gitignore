@@ -1,1 +1,7 @@
 node_modules/
+deploy/config.prod.php
+deploy/install_db.php
+deploy_package.zip
+.env
+.env.*
+!.env.example

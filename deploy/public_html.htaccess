@@ -1,0 +1,24 @@
+# Proteccion de archivos sensibles en public_html
+<FilesMatch "(^\.env|config\.prod\.php|schema_postgres\.sql|\.htaccess|\.htpasswd|ecosystem\.config\.cjs)">
+  Require all denied
+</FilesMatch>
+
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Mantener rutas administrativas de WebTIS fuera de reescritura
+  RewriteRule ^(net2ftp|phppgadmin)(/|$) - [L]
+
+  # Redirigir Backend bajo /backend -> Node.js puerto 3001 (requiere mod_proxy y mod_proxy_http)
+  RewriteCond %{REQUEST_URI} ^/backend(/.*)?$
+  RewriteRule ^backend/(.*)$ http://127.0.0.1:3001/$1 [P,L,QSA]
+  RewriteRule ^backend$ http://127.0.0.1:3001/ [P,L,QSA]
+
+  # Redirigir Frontend -> Next.js puerto 3000
+  RewriteRule ^(.*)$ http://127.0.0.1:3000/$1 [P,L,QSA]
+</IfModule>
+
+ErrorDocument 404 /404.html
+ErrorDocument 500 /500.html
