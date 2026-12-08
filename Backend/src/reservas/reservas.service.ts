@@ -81,7 +81,7 @@ export class ReservasService {
           );
         if (periodo.disponibilidad !== 'LIBRE')
           throw new ConflictException(
-            'El periodo ya está reservado. Actualiza la disponibilidad.',
+            'El periodo ya está reservado en este ambiente.',
           );
         const reserva = await tx.reservaAmbiente.create({
           data: {

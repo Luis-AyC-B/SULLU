@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { ConflictException, Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { MailService } from '../mail/mail.service';
 import {
@@ -138,6 +138,40 @@ export class CargasEstudiantesService {
 
       try {
         await this.prisma.$transaction(async (tx) => {
+          if (ciLimpio) {
+            const ciDuplicada = await tx.estudiante.findFirst({
+              where: {
+                ci: ciLimpio,
+                cod_sis: { not: codSisLimpio },
+              },
+            });
+            if (ciDuplicada)
+              throw new ConflictException(
+                'Ya existe un estudiante con este carnet de identidad.',
+              );
+          }
+
+          const usuarioConCorreo = await tx.usuario.findFirst({
+            where: {
+              correo: {
+                equals: correoInstitucional,
+                mode: 'insensitive',
+              },
+            },
+          });
+          if (usuarioConCorreo) {
+            const estudianteDelCorreo = await tx.estudiante.findFirst({
+              where: {
+                usuarioId: usuarioConCorreo.id,
+                cod_sis: codSisLimpio,
+              },
+            });
+            if (!estudianteDelCorreo)
+              throw new ConflictException(
+                'Ya existe un estudiante con este correo.',
+              );
+          }
+
           // 1. Buscar estudiante por cod_sis
           let estudiante = await tx.estudiante.findUnique({
             where: { cod_sis: codSisLimpio },
@@ -319,6 +353,9 @@ export class CargasEstudiantesService {
           }
         });
       } catch (err: unknown) {
+        if (err instanceof ConflictException) {
+          throw err;
+        }
         const errorMsg = err instanceof Error ? err.message : String(err);
         this.logger.error(
           `Error procesando fila ${fila.fila} (${codSisLimpio}): ${errorMsg}`,

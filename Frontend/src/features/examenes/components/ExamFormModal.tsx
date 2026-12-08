@@ -11,7 +11,7 @@ import { FormField } from "./form/FormField";
 interface ExamFormModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSubmit: (values: ExamFormValues) => void;
+  onSubmit: (values: ExamFormValues) => void | Promise<void>;
   materias?: MateriaOption[];   // <--- Materias reales del backend
   ambientes?: AmbienteOption[]; // <--- Ambientes reales del backend
   initialData?: Exam | null;
@@ -63,8 +63,8 @@ export function ExamFormModal({
 
   if (!isOpen) return null;
 
-  const handleFormSubmit = (data: ExamFormValues) => {
-    onSubmit(data);
+  const handleFormSubmit = async (data: ExamFormValues) => {
+    await onSubmit(data);
     reset();
     onClose();
   };

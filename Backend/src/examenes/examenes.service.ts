@@ -309,7 +309,7 @@ export class ExamenesService {
   }
   // Ambientes que el docente tiene reservados: es lo único que ve en el form de aula.
   // Se devuelve una fila por reserva (un mismo ambiente puede tener varias reservas).
-  async getMisAmbientes(usuarioId: number, isAdmin = false) {
+  async getMisAmbientes(usuarioId: number, _isAdmin = false) {
     const hoy = new Date(`${fechasPermitidas().fechaMin}T00:00:00Z`);
 
     const reservas = await this.prisma.reservaAmbiente.findMany({
@@ -713,7 +713,7 @@ export class ExamenesService {
   private async resolverReservaDelDocente(
     usuarioId: number,
     ref: { reservaAmbienteId?: number; ambienteId?: number },
-    isAdmin = false,
+    _isAdmin = false,
   ) {
     const reservaId = ref.reservaAmbienteId
       ? Number(ref.reservaAmbienteId)
@@ -791,6 +791,22 @@ export class ExamenesService {
       );
     if (reserva.examenes.some((e) => e.id !== examenId))
       throw new ConflictException('La reserva ya tiene un examen asociado.');
+
+    const examenDuplicado = await tx.examen.findFirst({
+      where: {
+        id: examenId ? { not: examenId } : undefined,
+        estado: { not: EstadoExamen.CANCELADO },
+        reservaAmbiente: {
+          ambienteId: reserva.ambienteId,
+          fecha: reserva.fecha,
+          horarioFijoId: reserva.horarioFijoId,
+        },
+      },
+    });
+    if (examenDuplicado)
+      throw new ConflictException(
+        'Ya existe un examen en este ambiente, fecha y horario.',
+      );
   }
   /**
    * HU16: Calcula el estado dinámico del examen según la fecha y horario fijo asignado (Bolivia UTC-4).

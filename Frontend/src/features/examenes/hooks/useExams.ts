@@ -425,6 +425,7 @@ export function useExams() {
       return newExam;
     } catch (err) {
       console.error("Error creando examen en NestJS:", err);
+      toast.error(mensajeApi(err, "No se pudo crear el examen."));
       throw err;
     }
   };
@@ -459,6 +460,7 @@ export function useExams() {
       return updatedExam;
     } catch (err) {
       console.error("Error editando examen en NestJS:", err);
+      toast.error(mensajeApi(err, "No se pudo actualizar el examen."));
       throw err;
     }
   };

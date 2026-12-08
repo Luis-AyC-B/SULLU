@@ -90,11 +90,12 @@ export class UsuariosService {
   async create(dto: CreateUsuarioDto) {
   this.asegurarSinRolAdministrador(dto.rolesIds);
 
+  const correoNormalizado = dto.correo?.trim().toLowerCase();
   const existe = await this.prisma.usuario.findUnique({
-    where: { correo: dto.correo },
+    where: { correo: correoNormalizado },
   });
   if (existe) {
-    throw new ConflictException('Ya existe un usuario con este correo');
+    throw new ConflictException('Ya existe un usuario con este correo.');
   }
 
   const alcances = this.normalizarAlcances(dto.alcances);
@@ -107,7 +108,7 @@ export class UsuariosService {
       data: {
         nombre: dto.nombre,
         apellido: dto.apellido,
-        correo: dto.correo,
+        correo: correoNormalizado,
         telefono: dto.telefono,
         password: passwordHash,
       },
@@ -203,6 +204,20 @@ export class UsuariosService {
   }
 
   const { rolesIds, ...dataToUpdate } = dto;
+  if (dto.correo) {
+    const correoNormalizado = dto.correo.trim().toLowerCase();
+    const duplicado = await this.prisma.usuario.findFirst({
+      where: {
+        correo: { equals: correoNormalizado, mode: 'insensitive' },
+        id: { not: id },
+        deletedAt: null,
+      },
+    });
+    if (duplicado) {
+      throw new ConflictException('Ya existe un usuario con este correo.');
+    }
+    dataToUpdate.correo = correoNormalizado;
+  }
 
   return this.prisma.$transaction(async (tx) => {
     if (rolesIds) {

@@ -107,6 +107,19 @@ export class ExamenEstudiantesService {
     }
 
     const codSisLimpio = dto.cod_sis.trim();
+    const ciLimpio = dto.ci?.trim() || null;
+    if (ciLimpio) {
+      const ciDuplicada = await this.prisma.estudiante.findFirst({
+        where: {
+          ci: ciLimpio,
+          cod_sis: { not: codSisLimpio },
+        },
+      });
+      if (ciDuplicada)
+        throw new ConflictException(
+          'Ya existe un estudiante con este carnet de identidad.',
+        );
+    }
     const correoGenerado = `${codSisLimpio.toLowerCase()}@est.umss.edu.bo`;
     let correoFinal = correoGenerado;
 
@@ -118,6 +131,19 @@ export class ExamenEstudiantesService {
         );
       }
       correoFinal = correoLimpio;
+    }
+
+    const correoDuplicado = await this.prisma.usuario.findFirst({
+      where: {
+        correo: { equals: correoFinal, mode: 'insensitive' },
+      },
+    });
+    if (correoDuplicado) {
+      const estudianteVinculado = await this.prisma.estudiante.findFirst({
+        where: { usuarioId: correoDuplicado.id, cod_sis: codSisLimpio },
+      });
+      if (!estudianteVinculado)
+        throw new ConflictException('Ya existe un estudiante con este correo.');
     }
 
     const resultado =
